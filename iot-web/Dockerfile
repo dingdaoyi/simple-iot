@@ -7,7 +7,9 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
 
 # 安装 pnpm 并下载依赖
-RUN npm install -g pnpm && \
+# pin pnpm 9: 与 CI (pnpm/action-setup version: 9) 和 lockfileVersion 9.0 对齐。
+# 不 pin 会装到 pnpm 11, 它默认拒绝执行依赖的 build script (ERR_PNPM_IGNORED_BUILDS) 导致 install 失败。
+RUN npm install -g pnpm@9 && \
     pnpm install --frozen-lockfile
 
 # 复制源代码
