@@ -1,6 +1,11 @@
 name: Deploy to Demo
 
 # 触发：push 到 main + 手动
+#
+# 设计: 前端在 Actions 里构建 (有 CPU/内存), 只把 ~1MB 的 dist 压缩包 scp 到 demo,
+# demo 上用现有 nginx 镜像打一个 2 层 patch 镜像 (不跑 node/pnpm/vite, 不走网络).
+# 原因: demo 只有 2 核 / 1.7GB 内存, 在它上面 vite build 会把整机拖到 SSH 都不响应
+# (2026-12-08 run 47970032209), 且它访问 registry.npmjs.org 超时.
 on:
   push:
     branches: [main]
@@ -18,12 +23,47 @@ concurrency:
 
 jobs:
   deploy-web:
-    name: Build iot-web on demo server
+    name: Build iot-web in Actions, ship dist to demo
     runs-on: ubuntu-latest
     timeout-minutes: 30
     if: github.repository == 'dingdaoyi/simple-iot'
 
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - name: Get pnpm store dir
+        id: pnpm-cache
+        shell: bash
+        run: |
+          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_OUTPUT
+
+      - name: Setup pnpm cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('iot-web/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Install dependencies
+        working-directory: iot-web
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Build iot-web
+        working-directory: iot-web
+        run: pnpm build
+
       - name: Configure SSH
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -65,34 +105,53 @@ jobs:
             ServerAliveCountMax 4
           EOF
 
-      - name: Trigger remote iot-web deploy
+      - name: Upload dist + trigger remote patch deploy
         env:
           TARGET_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          TGZ="/tmp/simple-iot-web-dist-${TARGET_SHA}.tgz"
           REMOTE_LOG="/tmp/simple-iot-web-deploy-${TARGET_SHA}.log"
           REMOTE_SCRIPT="/tmp/simple-iot-web-deploy-${TARGET_SHA}.sh"
           REMOTE_STATUS="/tmp/simple-iot-web-deploy-${TARGET_SHA}.status"
+
+          LOCAL_HASH=$(grep -oE 'index-[A-Za-z0-9_-]+\.js' iot-web/dist/index.html | head -1)
+          [ -n "$LOCAL_HASH" ] || { echo "no entry hash in dist/index.html"; exit 1; }
+          echo "ENTRY_HASH=$LOCAL_HASH" >> "$GITHUB_ENV"
+          echo "local entry: $LOCAL_HASH"
+
+          tar -C iot-web/dist -czf "$TGZ" .
+          ls -la "$TGZ"
 
           cat > /tmp/remote-deploy.sh <<'REMOTE'
           #!/usr/bin/env bash
           set -euo pipefail
           : "${TARGET_SHA:?TARGET_SHA is required}"
+          : "${ENTRY_HASH:?ENTRY_HASH is required}"
           cd /opt/simple-iot
 
-          echo "[1/5] fetch target commit ${TARGET_SHA}"
+          echo "[1/6] sync repo to ${TARGET_SHA}"
           git fetch origin main
           git checkout main
           git reset --hard "${TARGET_SHA}"
           git log --oneline -1
 
-          echo "[2/5] build iot-web on demo server"
-          sudo docker compose build iot-web
+          echo "[2/6] unpack dist"
+          WORK="/tmp/simple-iot-web-dist-${TARGET_SHA}"
+          rm -rf "$WORK" && mkdir -p "$WORK/dist"
+          tar -xzf "${WORK}.tgz" -C "$WORK/dist"
+          grep -q "${ENTRY_HASH}" "$WORK/dist/index.html" || { echo "entry hash ${ENTRY_HASH} missing after upload"; exit 1; }
 
-          echo "[3/5] recreate iot-web container only"
+          echo "[3/6] pin base image (first run: the current full nginx build)"
+          sudo docker image inspect simple-iot-iot-web:base >/dev/null 2>&1 \
+            || sudo docker tag simple-iot-iot-web:latest simple-iot-iot-web:base
+
+          echo "[4/6] build patch image (no node, no network)"
+          printf 'FROM simple-iot-iot-web:base\nRUN rm -rf /usr/share/nginx/html/*\nCOPY dist/ /usr/share/nginx/html/\n' > "$WORK/Dockerfile"
+          sudo docker build -q -t simple-iot-iot-web:latest "$WORK"
+
+          echo "[5/6] recreate iot-web container only"
           sudo docker compose up -d --no-deps --force-recreate iot-web
-
-          echo "[4/5] wait healthy"
           for i in $(seq 1 30); do
             status=$(sudo docker inspect iot-web --format '{{.State.Health.Status}}' 2>/dev/null || echo "starting")
             echo "  attempt $i: $status"
@@ -102,13 +161,29 @@ jobs:
           final_status=$(sudo docker inspect iot-web --format '{{.State.Health.Status}}' 2>/dev/null || echo "unknown")
           [ "$final_status" = "healthy" ] || { echo "iot-web not healthy: $final_status"; exit 1; }
 
-          echo "[5/5] local smoke test"
+          echo "[6/6] local smoke test"
           curl -fsS -o /dev/null -w 'HTTP %{http_code} in %{time_total}s\n' http://localhost/
+          SERVED=$(curl -fsS http://localhost/ | grep -oE 'index-[A-Za-z0-9_-]+\.js' | head -1)
+          echo "served entry: $SERVED (expected ${ENTRY_HASH})"
+          [ "$SERVED" = "${ENTRY_HASH}" ] || { echo "served entry hash mismatch"; exit 1; }
+          rm -rf "$WORK" "${WORK}.tgz"
           REMOTE
 
           for i in $(seq 1 10); do
+            echo "upload dist attempt $i/10"
+            if scp "$TGZ" "demo:${TGZ}"; then
+              break
+            fi
+            if [ "$i" = "10" ]; then
+              echo "failed to upload dist"
+              exit 1
+            fi
+            sleep 5
+          done
+
+          for i in $(seq 1 10); do
             echo "upload remote deploy script attempt $i/10"
-            if scp /tmp/remote-deploy.sh demo:"$REMOTE_SCRIPT"; then
+            if scp /tmp/remote-deploy.sh "demo:${REMOTE_SCRIPT}"; then
               break
             fi
             if [ "$i" = "10" ]; then
@@ -120,7 +195,7 @@ jobs:
 
           for i in $(seq 1 10); do
             echo "start remote deploy attempt $i/10"
-            if ssh demo "chmod +x $REMOTE_SCRIPT && rm -f $REMOTE_STATUS $REMOTE_LOG && nohup bash -c 'TARGET_SHA=$TARGET_SHA $REMOTE_SCRIPT > $REMOTE_LOG 2>&1; echo \$? > $REMOTE_STATUS' </dev/null >/dev/null 2>&1 &"; then
+            if ssh demo "chmod +x $REMOTE_SCRIPT && rm -f $REMOTE_STATUS $REMOTE_LOG && nohup bash -c 'TARGET_SHA=$TARGET_SHA ENTRY_HASH=$LOCAL_HASH $REMOTE_SCRIPT > $REMOTE_LOG 2>&1; echo \$? > $REMOTE_STATUS' </dev/null >/dev/null 2>&1 &"; then
               exit 0
             fi
             sleep 5
@@ -169,12 +244,14 @@ jobs:
       - name: Verify from public internet
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          ENTRY_HASH: ${{ env.ENTRY_HASH }}
         run: |
           set -euo pipefail
           sleep 5
           HASH=$(curl -fsS "http://${DEPLOY_HOST}/" | grep -oE 'index-[A-Za-z0-9_-]+\.js' | head -1)
-          echo "deployed asset: $HASH"
+          echo "deployed asset: $HASH (built: $ENTRY_HASH)"
           [ -n "$HASH" ] || { echo "FAIL: no asset hash in HTML"; exit 1; }
+          [ "$HASH" = "$ENTRY_HASH" ] || { echo "FAIL: served hash != built hash"; exit 1; }
 
       - name: Cleanup SSH
         if: always()
