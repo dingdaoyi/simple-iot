@@ -691,6 +691,8 @@ export default {
     otaManagement: 'OTA固件管理',
     modbus: 'Modbus',
     modbusManagement: 'Modbus TCP',
+    opcua: 'OPC UA',
+    opcuaManagement: 'OPC UA 驱动',
     webhook: 'Webhook',
     webhookManagement: 'Webhook接入',
     device: '设备管理',

@@ -691,6 +691,8 @@ export default {
     otaManagement: 'OTA Firmware',
     modbus: 'Modbus',
     modbusManagement: 'Modbus TCP',
+    opcua: 'OPC UA',
+    opcuaManagement: 'OPC UA Driver',
     webhook: 'Webhook',
     webhookManagement: 'Webhook Ingress',
     device: 'Device',

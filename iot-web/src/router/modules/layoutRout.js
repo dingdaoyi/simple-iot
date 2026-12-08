@@ -11,6 +11,7 @@ import {
   Picture,
   Promotion,
   Setting,
+  Share,
   Tools,
   TrendCharts,
   UploadFilled,
@@ -39,6 +40,7 @@ const dashboardList = () => import('@/views/dashboard/DashboardList.vue')
 const dashboardEditor = () => import('@/views/dashboard/DashboardEditor.vue')
 const ota = () => import('@/views/ota/index.vue')
 const modbus = () => import('@/views/modbus/index.vue')
+const opcua = () => import('@/views/opcua/index.vue')
 const webhook = () => import('@/views/webhook/index.vue')
 const imPush = () => import('@/views/im-push/index.vue')
 
@@ -263,6 +265,27 @@ export default [
               title: 'Modbus TCP',
               i18nKey: 'menu.modbusManagement',
               icon: Connection,
+            },
+          },
+        ],
+      },
+      {
+        path: '/opcua',
+        name: 'opcua',
+        meta: {
+          title: 'OPC UA',
+          i18nKey: 'menu.opcua',
+          icon: Share,
+        },
+        children: [
+          {
+            path: '/opcua',
+            name: 'opcuaManagement',
+            component: opcua,
+            meta: {
+              title: 'OPC UA 驱动',
+              i18nKey: 'menu.opcuaManagement',
+              icon: Share,
             },
           },
         ],

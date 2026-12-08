@@ -72,6 +72,7 @@ export default defineConfig({
               items: [
                 { text: 'Webhook Ingress', link: '/guide/webhook-ingress' },
                 { text: 'Modbus TCP', link: '/guide/modbus' },
+                { text: 'OPC UA', link: '/guide/opcua' },
               ],
             },
           ],
@@ -132,6 +133,7 @@ export default defineConfig({
               items: [
                 { text: 'Webhook 接入', link: '/zh/guide/webhook-ingress' },
                 { text: 'Modbus TCP', link: '/zh/guide/modbus' },
+                { text: 'OPC UA', link: '/zh/guide/opcua' },
               ],
             },
           ],
