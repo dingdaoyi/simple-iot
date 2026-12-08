@@ -114,6 +114,9 @@ services:
     build:
       context: ./iot-web
       dockerfile: Dockerfile
+      args:
+        # 国内服务器构建前端镜像时在 .env 里设为 https://registry.npmmirror.com
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
     container_name: iot-web
     restart: unless-stopped
     depends_on:

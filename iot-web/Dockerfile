@@ -6,10 +6,13 @@ WORKDIR /app
 # 复制 package 文件
 COPY package.json pnpm-lock.yaml ./
 
+# npm 源, 可通过 --build-arg NPM_REGISTRY=... 或 compose 的 NPM_REGISTRY 环境变量覆盖 (国内用 https://registry.npmmirror.com)
+ARG NPM_REGISTRY=https://registry.npmjs.org
 # 安装 pnpm 并下载依赖
 # pin pnpm 9: 与 CI (pnpm/action-setup version: 9) 和 lockfileVersion 9.0 对齐。
 # 不 pin 会装到 pnpm 11, 它默认拒绝执行依赖的 build script (ERR_PNPM_IGNORED_BUILDS) 导致 install 失败。
-RUN npm install -g pnpm@9 && \
+RUN npm config set registry "$NPM_REGISTRY" && \
+    npm install -g pnpm@9 && \
     pnpm install --frozen-lockfile
 
 # 复制源代码
