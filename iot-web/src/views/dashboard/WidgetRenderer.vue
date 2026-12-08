@@ -17,35 +17,40 @@ import { CanvasRenderer } from 'echarts/renderers'
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import VChart from 'vue-echarts'
-import { fetchAlarmPage, fetchLatestData, fetchMetric, fetchDeviceList } from '@/api/dashboard'
-import { useAccountStore } from '@/store/modules/account'
+import { fetchAlarmPage, fetchDeviceList, fetchLatestData, fetchMetric } from '@/api/dashboard'
 import IotTable from '@/components/IotTable.vue'
+import { useAccountStore } from '@/store/modules/account'
 
+const props = defineProps({
+  widget: { type: Object, required: true },
+})
 // ponytail: single WS connection shared by all widgets on the page.
 // In-memory ref, no reconnect logic. If WS fails, 30s polling still runs.
 let ws = null
 let wsListener = null
 function getWs() {
-  if (ws) return ws
+  if (ws)
+    return ws
   const token = useAccountStore().authorization?.tokenValue
-  if (!token) return null
+  if (!token)
+    return null
   const proto = location.protocol === 'https:' ? 'wss' : 'ws'
   ws = new WebSocket(`${proto}://${location.host}/iot/ws/iot?token=${token}`)
   return ws
 }
 function onWsMessage(cb) {
   const conn = getWs()
-  if (!conn) return () => {}
+  if (!conn)
+    return () => {}
   wsListener = (ev) => {
-    try { const msg = JSON.parse(ev.data); cb(msg) } catch {}
+    try {
+      cb(JSON.parse(ev.data))
+    }
+    catch {}
   }
   conn.addEventListener('message', wsListener)
   return () => conn.removeEventListener('message', wsListener)
 }
-
-const props = defineProps({
-  widget: { type: Object, required: true },
-})
 
 use([
   CanvasRenderer,
@@ -190,17 +195,21 @@ onMounted(() => {
         latestValue.value = d.value
         latestTime.value = dayjs().format('HH:mm:ss')
       }
-    } else if (msg.channel === 'alarm' && widgetType.value === 'alarm-list') {
+    }
+    else if (msg.channel === 'alarm' && widgetType.value === 'alarm-list') {
       loadData() // refresh alarm list
-    } else if (msg.channel === 'telemetry' && widgetType.value === 'device-grid') {
+    }
+    else if (msg.channel === 'telemetry' && widgetType.value === 'device-grid') {
       loadData() // refresh grid
     }
   })
 })
 
 onUnmounted(() => {
-  if (timer) clearInterval(timer)
-  if (offWs) offWs()
+  if (timer)
+    clearInterval(timer)
+  if (offWs)
+    offWs()
 })
 
 watch(() => props.widget, loadData, { deep: true })
@@ -260,24 +269,34 @@ const alarmColumns = computed(() => [
 
     <!-- 未知类型 -->
     <div v-else-if="widgetType === 'device-grid'" class="device-grid-widget">
-      <div class="dgw-title">{{ title }}</div>
+      <div class="dgw-title">
+        {{ title }}
+      </div>
       <div class="dgw-grid">
         <div v-for="d in gridDevices" :key="d.id" class="dgw-cell" :class="{ online: d.online, offline: !d.online }">
           <span class="dgw-dot" />
           <span class="dgw-name">{{ d.deviceName }}</span>
         </div>
       </div>
-      <div v-if="gridDevices.length === 0" class="dgw-empty">暂无设备</div>
+      <div v-if="gridDevices.length === 0" class="dgw-empty">
+        暂无设备
+      </div>
     </div>
 
     <div v-else-if="widgetType === 'alarm-list'" class="alarm-list-widget">
-      <div class="alw-title">{{ title }}</div>
+      <div class="alw-title">
+        {{ title }}
+      </div>
       <IotTable :columns="alarmColumns" :data="alarmList" :is-page="false" density="compact">
         <template #severity="{ row }">
-          <el-tag :type="row.severity === 'CRITICAL' ? 'danger' : row.severity === 'MAJOR' ? 'warning' : 'info'" size="small">{{ row.severity }}</el-tag>
+          <el-tag :type="row.severity === 'CRITICAL' ? 'danger' : row.severity === 'MAJOR' ? 'warning' : 'info'" size="small">
+            {{ row.severity }}
+          </el-tag>
         </template>
       </IotTable>
-      <div v-if="alarmList.length === 0" class="alw-empty">暂无告警</div>
+      <div v-if="alarmList.length === 0" class="alw-empty">
+        暂无告警
+      </div>
     </div>
 
     <div v-else class="widget-unknown">
@@ -355,13 +374,43 @@ const alarmColumns = computed(() => [
   padding: 4px;
   overflow: hidden;
 
-  .dgw-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-  .dgw-grid { display: flex; flex-wrap: wrap; gap: 4px; overflow-y: auto; }
-  .dgw-cell { display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; font-size: 11px; background: #f0f0f0; }
-  .dgw-dot { width: 8px; height: 8px; border-radius: 50%; }
-  .dgw-cell.online .dgw-dot { background: #22c55e; }
-  .dgw-cell.offline .dgw-dot { background: #ef4444; }
-  .dgw-empty { text-align: center; color: #999; padding: 20px; font-size: 12px; }
+  .dgw-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .dgw-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    overflow-y: auto;
+  }
+  .dgw-cell {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    background: #f0f0f0;
+  }
+  .dgw-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .dgw-cell.online .dgw-dot {
+    background: #22c55e;
+  }
+  .dgw-cell.offline .dgw-dot {
+    background: #ef4444;
+  }
+  .dgw-empty {
+    text-align: center;
+    color: #999;
+    padding: 20px;
+    font-size: 12px;
+  }
 }
 
 .alarm-list-widget {
@@ -371,7 +420,16 @@ const alarmColumns = computed(() => [
   padding: 4px;
   overflow: hidden;
 
-  .alw-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-  .alw-empty { text-align: center; color: #999; padding: 20px; font-size: 12px; }
+  .alw-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .alw-empty {
+    text-align: center;
+    color: #999;
+    padding: 20px;
+    font-size: 12px;
+  }
 }
 </style>

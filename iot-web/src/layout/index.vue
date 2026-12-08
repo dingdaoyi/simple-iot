@@ -1,7 +1,7 @@
 <script lang="jsx" setup>
+import { useSidebar } from '@/composables/useSidebar.js'
 import headers from './widget/header.vue'
 import slider from './widget/slider'
-import { useSidebar } from '@/composables/useSidebar.js'
 
 const { isMobileOpen, closeMobile } = useSidebar()
 </script>

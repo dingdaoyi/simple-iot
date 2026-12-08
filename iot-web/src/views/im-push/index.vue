@@ -1,14 +1,11 @@
 <script setup>
-import { Delete, Edit, Plus } from '@element-plus/icons-vue'
+import { ChatDotRound, Delete, Edit, Plus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { imPushAddApi, imPushDeleteApi, imPushListApi, imPushUpdateApi } from '@/api/index.js'
-import PageHeader from '@/components/PageHeader.vue'
 import IotTable from '@/components/IotTable.vue'
-import { ChatDotRound } from '@element-plus/icons-vue'
+import PageHeader from '@/components/PageHeader.vue'
 
-const { t } = useI18n()
 const loading = ref(false)
 const list = ref([])
 const dialogVisible = ref(false)
@@ -34,9 +31,11 @@ async function loadList() {
   try {
     const { data } = await imPushListApi()
     list.value = data || []
-  } catch (e) {
+  }
+  catch {
     ElMessage.error('加载失败')
-  } finally {
+  }
+  finally {
     loading.value = false
   }
 }
@@ -61,13 +60,15 @@ async function onSave() {
   try {
     if (editing.value) {
       await imPushUpdateApi(form.value)
-    } else {
+    }
+    else {
       await imPushAddApi(form.value)
     }
     ElMessage.success('保存成功')
     dialogVisible.value = false
     loadList()
-  } catch (e) {
+  }
+  catch {
     ElMessage.error('保存失败')
   }
 }
@@ -87,18 +88,26 @@ onMounted(loadList)
     <PageHeader title="IM 推送配置" subtitle="钉钉 / 企业微信 / 飞书 Webhook 推送" :icon="ChatDotRound" />
     <div class="glass-card">
       <div class="table-toolbar">
-        <el-button type="primary" :icon="Plus" @click="onAdd">新增配置</el-button>
+        <el-button type="primary" :icon="Plus" @click="onAdd">
+          新增配置
+        </el-button>
       </div>
       <IotTable :columns="columns" :data="list" :loading="loading" :is-page="false">
         <template #platform="{ row }">
           <el-tag>{{ platformOptions.find(p => p.value === row.platform)?.label || row.platform }}</el-tag>
         </template>
         <template #enabled="{ row }">
-          <el-tag :type="row.enabled ? 'success' : 'info'">{{ row.enabled ? '启用' : '禁用' }}</el-tag>
+          <el-tag :type="row.enabled ? 'success' : 'info'">
+            {{ row.enabled ? '启用' : '禁用' }}
+          </el-tag>
         </template>
         <template #cz="{ row }">
-          <el-button link type="primary" :icon="Edit" @click="onEdit(row)">编辑</el-button>
-          <el-button link type="danger" :icon="Delete" @click="onDelete(row)">删除</el-button>
+          <el-button link type="primary" :icon="Edit" @click="onEdit(row)">
+            编辑
+          </el-button>
+          <el-button link type="danger" :icon="Delete" @click="onDelete(row)">
+            删除
+          </el-button>
         </template>
       </IotTable>
     </div>
@@ -121,8 +130,12 @@ onMounted(loadList)
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="onSave">保存</el-button>
+        <el-button @click="dialogVisible = false">
+          取消
+        </el-button>
+        <el-button type="primary" @click="onSave">
+          保存
+        </el-button>
       </template>
     </el-dialog>
   </div>

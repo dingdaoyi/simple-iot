@@ -5,9 +5,9 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { deviceChildrenApi, deviceDataLast, deviceDetailApi } from '@/api/index.js'
-import { useAccountStore } from '@/store/modules/account'
 import Breadcrumb from '@/components/Breadcrumb.vue'
 import IotTable from '@/components/IotTable.vue'
+import { useAccountStore } from '@/store/modules/account'
 import { onlineOpts } from '@/utils/base.jsx'
 import DeviceEvent from '@/views/device/widget/deviceEvent.vue'
 import DeviceService from '@/views/device/widget/deviceService.vue'
@@ -78,9 +78,11 @@ async function loadData() {
   try {
     const { data: children } = await deviceChildrenApi(id)
     childDevices.value = children || []
-  } catch {
+  }
+  catch {
     childDevices.value = []
-  } finally {
+  }
+  finally {
     loadingChildren.value = false
   }
 }
@@ -129,7 +131,8 @@ loadData()
 let ws = null
 onMounted(() => {
   const token = useAccountStore().authorization?.tokenValue
-  if (!token) return
+  if (!token)
+    return
   const proto = location.protocol === 'https:' ? 'wss' : 'ws'
   ws = new WebSocket(`${proto}://${location.host}/iot/ws/iot?token=${token}`)
   ws.onmessage = (ev) => {
@@ -137,17 +140,23 @@ onMounted(() => {
       const msg = JSON.parse(ev.data)
       if (msg.channel === 'telemetry' && msg.data?.deviceKey === deviceDetail.value.deviceKey) {
         const props = msg.data.properties || []
-        if (!devicePropData.value) devicePropData.value = []
+        if (!devicePropData.value)
+          devicePropData.value = []
         for (const p of props) {
           const existing = devicePropData.value.find(item => item.key === p.identifier)
-          if (existing) existing.value = p.value
+          if (existing)
+            existing.value = p.value
           else devicePropData.value.push({ key: p.identifier, value: p.value })
         }
       }
-    } catch {}
+    }
+    catch {}
   }
 })
-onUnmounted(() => { if (ws) ws.close() })
+onUnmounted(() => {
+  if (ws)
+    ws.close()
+})
 
 const childColumns = computed(() => [
   { prop: 'deviceName', label: '设备名称' },
@@ -294,7 +303,9 @@ const childColumns = computed(() => [
         <el-tab-pane label="子设备" name="children">
           <IotTable :columns="childColumns" :data="childDevices" :loading="loadingChildren" :is-page="false">
             <template #online="{ row }">
-              <el-tag :type="row.online ? 'success' : 'info'">{{ row.online ? '在线' : '离线' }}</el-tag>
+              <el-tag :type="row.online ? 'success' : 'info'">
+                {{ row.online ? '在线' : '离线' }}
+              </el-tag>
             </template>
           </IotTable>
         </el-tab-pane>

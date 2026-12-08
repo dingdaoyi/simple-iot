@@ -1,11 +1,11 @@
 <script setup>
+import { Connection, Plus, Refresh } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { deviceListApi, productListApi } from '@/api/index'
 import { modbusAddApi, modbusDeleteApi, modbusListApi, modbusTestApi, modbusUpdateApi } from '@/api/modbus'
-import PageHeader from '@/components/PageHeader.vue'
 import IotTable from '@/components/IotTable.vue'
-import { Connection, Plus, Refresh } from '@element-plus/icons-vue'
+import PageHeader from '@/components/PageHeader.vue'
 
 const loading = ref(false)
 const list = ref([])
@@ -69,7 +69,8 @@ async function loadDevices(productId) {
   if (productId) {
     const res = await deviceListApi({ productId })
     devices.value = res.data || []
-  } else {
+  }
+  else {
     const res = await deviceListApi({})
     devices.value = res.data || []
   }
@@ -225,7 +226,7 @@ onMounted(loadData)
             v-model="form.registerMapText"
             type="textarea"
             :rows="10"
-            placeholder='[{"identifier":"temperature","function":3,"address":0,"count":1,"dataType":"int16","scale":0.1}]'
+            placeholder="[{&quot;identifier&quot;:&quot;temperature&quot;,&quot;function&quot;:3,&quot;address&quot;:0,&quot;count&quot;:1,&quot;dataType&quot;:&quot;int16&quot;,&quot;scale&quot;:0.1}]"
           />
           <div class="form-tip">
             JSON 数组，每项: identifier(物模型标识符), function(3=保持/4=输入), address(起始地址), count(寄存器数), dataType(int16/int32/float32/float64/bool), scale(缩放系数)

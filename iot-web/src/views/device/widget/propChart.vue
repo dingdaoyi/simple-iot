@@ -77,7 +77,7 @@ function handleDateChange(val) {
   }
 }
 const renderChart = ref(false)
-nextTick(() => { renderChart.value = true })
+nextTick(() => renderChart.value = true)
 loadChartDate()
 </script>
 

@@ -1,4 +1,5 @@
 <script setup>
+import { Link, Plus, Refresh } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -10,9 +11,8 @@ import {
   webhookRegenerateSecretApi,
   webhookUpdateApi,
 } from '@/api/webhook'
-import PageHeader from '@/components/PageHeader.vue'
 import IotTable from '@/components/IotTable.vue'
-import { Link, Plus, Refresh } from '@element-plus/icons-vue'
+import PageHeader from '@/components/PageHeader.vue'
 
 const { t } = useI18n()
 const loading = ref(false)
@@ -132,8 +132,6 @@ const webhookUrl = computed(() => {
 const curlExample = computed(() => {
   const token = createdConfig.value?.token || 'YOUR_TOKEN'
   const secret = createdConfig.value?.secret || 'YOUR_SECRET'
-  const ts = Date.now()
-  const body = '{"temperature":25.5,"humidity":60}'
   return `# 1. 计算签名
 TS=$(date +%s%3N)
 BODY='{"temperature":25.5,"humidity":60}'

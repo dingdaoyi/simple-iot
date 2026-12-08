@@ -2,7 +2,7 @@
 import { getCurrentInstance, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { Index, changePasswordApi } from '@/api'
+import { changePasswordApi, Index } from '@/api'
 import { useAccountStore, useThemeStore } from '@/store'
 import LoginBg from './weight/LoginBg'
 
@@ -41,10 +41,14 @@ const pwdRules = {
     { required: true, message: '请输入新密码', trigger: 'blur' },
     {
       validator: (rule, val, cb) => {
-        if (val && val.length < 8) cb(new Error('密码至少8位'))
-        else if (val && !/[A-Z]/.test(val)) cb(new Error('需包含大写字母'))
-        else if (val && !/[a-z]/.test(val)) cb(new Error('需包含小写字母'))
-        else if (val && !/\d/.test(val)) cb(new Error('需包含数字'))
+        if (val && val.length < 8)
+          cb(new Error('密码至少8位'))
+        else if (val && !/[A-Z]/.test(val))
+          cb(new Error('需包含大写字母'))
+        else if (val && !/[a-z]/.test(val))
+          cb(new Error('需包含小写字母'))
+        else if (val && !/\d/.test(val))
+          cb(new Error('需包含数字'))
         else cb()
       },
       trigger: 'blur',
@@ -54,7 +58,8 @@ const pwdRules = {
     { required: true, message: '请确认密码', trigger: 'blur' },
     {
       validator: (rule, val, cb) => {
-        if (val !== pwdForm.value.newPassword) cb(new Error('两次密码不一致'))
+        if (val !== pwdForm.value.newPassword)
+          cb(new Error('两次密码不一致'))
         else cb()
       },
       trigger: 'blur',
@@ -65,7 +70,8 @@ const loginForm = ref(null)
 const changePwdFormRef = ref(null)
 
 function onSubmit() {
-  if (state.loading) return
+  if (state.loading)
+    return
   loginForm.value.validate(async (valid) => {
     if (valid) {
       state.loading = true
@@ -77,7 +83,8 @@ function onSubmit() {
             state.showChangePwd = true
             pwdForm.value.oldPassword = form.value.password
             ctx.$message.warning({ message: '请修改默认密码', duration: 2000 })
-          } else {
+          }
+          else {
             loginSuccess()
           }
         }
@@ -93,17 +100,21 @@ function loginSuccess() {
   const redirectPath = route.query.redirect
   if (redirectPath && redirectPath !== 'undefined') {
     const targetPath = decodeURIComponent(redirectPath)
-    if (targetPath.startsWith('http')) window.location.href = targetPath
-    else if (targetPath.startsWith('/')) router.push(targetPath)
+    if (targetPath.startsWith('http'))
+      window.location.href = targetPath
+    else if (targetPath.startsWith('/'))
+      router.push(targetPath)
     else router.push('/home')
-  } else {
+  }
+  else {
     router.push('/home')
   }
 }
 
 function onChangePwd() {
   changePwdFormRef.value.validate(async (valid) => {
-    if (!valid) return
+    if (!valid)
+      return
     state.loading = true
     try {
       const { code } = await changePasswordApi({
@@ -116,7 +127,8 @@ function onChangePwd() {
         state.showChangePwd = false
         form.value.password = ''
       }
-    } finally {
+    }
+    finally {
       state.loading = false
     }
   })

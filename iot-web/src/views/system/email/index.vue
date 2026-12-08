@@ -1,4 +1,5 @@
 <script setup>
+import { Message, Plus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, nextTick, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -11,9 +12,8 @@ import {
   updateEmailConfig,
   updateEmailConfigStatus,
 } from '@/api/email'
-import PageHeader from '@/components/PageHeader.vue'
 import IotTable from '@/components/IotTable.vue'
-import { Message, Plus } from '@element-plus/icons-vue'
+import PageHeader from '@/components/PageHeader.vue'
 
 const { t } = useI18n()
 const listLoading = ref(true)

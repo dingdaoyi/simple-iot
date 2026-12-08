@@ -350,41 +350,41 @@ const templateColumns = computed(() => [
             </el-button>
           </div>
 
-        <IotTable
-          :columns="configColumns"
-          :data="list"
-          :loading="listLoading"
-          :is-page="false"
-        >
-          <template #name="{ row }">
-            {{ row.name }}
-            <el-tag v-if="row.isDefault" type="success" size="small">
-              {{ t('system.default_2') }}
-            </el-tag>
-          </template>
-          <template #status="{ row }">
-            <el-switch
-              v-model="row.status"
-              :active-value="1"
-              :inactive-value="2"
-              @change="handleStatusChange(row)"
-            />
-          </template>
-          <template #cz="{ row }">
-            <el-button type="primary" size="small" @click="handleUpdate(row)">
-              {{ t('common.edit') }}
-            </el-button>
-            <el-button type="info" size="small" @click="handleTemplate(row)">
-              {{ t('system.template') }}
-            </el-button>
-            <el-button v-if="!row.isDefault" type="success" size="small" @click="handleSetDefault(row)">
-              {{ t('system.set_default_2') }}
-            </el-button>
-            <el-button v-if="!row.isDefault" size="small" type="danger" @click="handleDelete(row)">
-              {{ t('common.delete') }}
-            </el-button>
-          </template>
-        </IotTable>
+          <IotTable
+            :columns="configColumns"
+            :data="list"
+            :loading="listLoading"
+            :is-page="false"
+          >
+            <template #name="{ row }">
+              {{ row.name }}
+              <el-tag v-if="row.isDefault" type="success" size="small">
+                {{ t('system.default_2') }}
+              </el-tag>
+            </template>
+            <template #status="{ row }">
+              <el-switch
+                v-model="row.status"
+                :active-value="1"
+                :inactive-value="2"
+                @change="handleStatusChange(row)"
+              />
+            </template>
+            <template #cz="{ row }">
+              <el-button type="primary" size="small" @click="handleUpdate(row)">
+                {{ t('common.edit') }}
+              </el-button>
+              <el-button type="info" size="small" @click="handleTemplate(row)">
+                {{ t('system.template') }}
+              </el-button>
+              <el-button v-if="!row.isDefault" type="success" size="small" @click="handleSetDefault(row)">
+                {{ t('system.set_default_2') }}
+              </el-button>
+              <el-button v-if="!row.isDefault" size="small" type="danger" @click="handleDelete(row)">
+                {{ t('common.delete') }}
+              </el-button>
+            </template>
+          </IotTable>
         </div>
       </el-tab-pane>
 

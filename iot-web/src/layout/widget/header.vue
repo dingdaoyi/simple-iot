@@ -332,12 +332,22 @@ function getThemeIcon() {
 }
 
 /* 移动端适配 */
-.mobile-only { display: none; }
+.mobile-only {
+  display: none;
+}
 
 @media (max-width: 768px) {
-  .desktop-only { display: none; }
-  .mobile-only { display: flex; }
-  .header-right .theme-label { display: none; }
-  .logo-text { font-size: 14px; }
+  .desktop-only {
+    display: none;
+  }
+  .mobile-only {
+    display: flex;
+  }
+  .header-right .theme-label {
+    display: none;
+  }
+  .logo-text {
+    font-size: 14px;
+  }
 }
 </style>

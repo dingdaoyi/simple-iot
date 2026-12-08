@@ -31,7 +31,7 @@ const currRoute = computed(() => route.path)
 </script>
 
 <template>
-  <div class="sidebar-container" :class="{ collapsed: isCollapsed, 'mobile-open': isMobileOpen }">
+  <div class="sidebar-container" :class="{ 'collapsed': isCollapsed, 'mobile-open': isMobileOpen }">
     <el-scrollbar>
       <el-menu
         :default-active="currRoute"

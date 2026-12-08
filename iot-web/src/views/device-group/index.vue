@@ -22,8 +22,8 @@ import {
   deviceTagDevicesApi,
   deviceTagEditApi,
 } from '@/api/deviceGroup'
-import IotTable from '@/components/IotTable.vue'
 import { deviceListApi } from '@/api/index'
+import IotTable from '@/components/IotTable.vue'
 
 const { t } = useI18n()
 

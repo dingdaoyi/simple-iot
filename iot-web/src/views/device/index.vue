@@ -1,6 +1,6 @@
 <script setup>
 import { Cpu, Delete, Download, Edit, Monitor, RefreshRight } from '@element-plus/icons-vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { computed, h, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -130,7 +130,8 @@ async function onBatchSend() {
   let parsedParams = {}
   try {
     parsedParams = JSON.parse(batchForm.value.params)
-  } catch {
+  }
+  catch {
     ElMessage.warning('参数 JSON 格式错误')
     return
   }
@@ -140,9 +141,11 @@ async function onBatchSend() {
     await batchDeviceServiceApi(batchForm.value.identifier, { deviceKeys, params: parsedParams })
     ElMessage.success(`已向 ${deviceKeys.length} 台设备发送指令`)
     batchDialogVisible.value = false
-  } catch (e) {
+  }
+  catch {
     ElMessage.error('发送失败')
-  } finally {
+  }
+  finally {
     batchLoading.value = false
   }
 }
@@ -279,7 +282,7 @@ onMounted(() => {
             <span class="btn-icon">+</span>
             {{ t('device.add_device') }}
           </el-button>
-          <el-button type="warning" @click="onBatchCommand" :disabled="selectedRows.length === 0">
+          <el-button type="warning" :disabled="selectedRows.length === 0" @click="onBatchCommand">
             批量指令 ({{ selectedRows.length }})
           </el-button>
         </div>
@@ -333,12 +336,16 @@ onMounted(() => {
           <el-input v-model="batchForm.identifier" placeholder="如：setSwitch" />
         </el-form-item>
         <el-form-item label="服务参数">
-          <el-input v-model="batchForm.params" type="textarea" :rows="4" placeholder='{"value": 1}' />
+          <el-input v-model="batchForm.params" type="textarea" :rows="4" placeholder="{&quot;value&quot;: 1}" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="batchDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="batchLoading" @click="onBatchSend">发送</el-button>
+        <el-button @click="batchDialogVisible = false">
+          取消
+        </el-button>
+        <el-button type="primary" :loading="batchLoading" @click="onBatchSend">
+          发送
+        </el-button>
       </template>
     </el-dialog>
   </div>

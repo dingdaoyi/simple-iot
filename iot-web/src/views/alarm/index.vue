@@ -9,10 +9,10 @@ import {
   alarmPageApi,
   alarmStatisticsApi,
 } from '@/api/index.js'
-import { useAccountStore } from '@/store/modules/account'
 import IotTable from '@/components/IotTable.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useTable } from '@/composables/useTable.js'
+import { useAccountStore } from '@/store/modules/account'
 
 const { t } = useI18n()
 // 统计数据
@@ -283,7 +283,8 @@ onMounted(() => {
   loadStatistics()
   // ponytail: WS refresh on new alarm, debounced via setTimeout to avoid bursts
   const token = useAccountStore().authorization?.tokenValue
-  if (!token) return
+  if (!token)
+    return
   const proto = location.protocol === 'https:' ? 'wss' : 'ws'
   alarmWs = new WebSocket(`${proto}://${location.host}/iot/ws/iot?token=${token}`)
   let debounce = null
@@ -292,12 +293,19 @@ onMounted(() => {
       const msg = JSON.parse(ev.data)
       if (msg.channel === 'alarm') {
         clearTimeout(debounce)
-        debounce = setTimeout(() => { updatePage(); loadStatistics() }, 500)
+        debounce = setTimeout(() => {
+          updatePage()
+          loadStatistics()
+        }, 500)
       }
-    } catch {}
+    }
+    catch {}
   }
 })
-onUnmounted(() => { if (alarmWs) alarmWs.close() })
+onUnmounted(() => {
+  if (alarmWs)
+    alarmWs.close()
+})
 </script>
 
 <template>
