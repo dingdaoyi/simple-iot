@@ -1,6 +1,6 @@
 # Roadmap
 
-> Last updated: 2026-06-25 · Maintainer: [@dingdaoyi](https://github.com/dingdaoyi)
+> Last updated: 2026-12-08 · Maintainer: [@dingdaoyi](https://github.com/dingdaoyi)
 >
 > Have an idea? Open a [GitHub Discussion](https://github.com/dingdaoyi/simple-iot/discussions) or vote on an item below 👍.
 
@@ -30,7 +30,7 @@ This roadmap is the honest list of what is **missing**, **rough**, or **deserves
 | P1-4 | ✅ **Rule-engine v2** - sub-flows with cycle detection, persistent execution logs, replay from recorded payloads. | Complex flows should be easy to author and debug. |
 | P1-5 | ✅ **Custom dashboards** - drag-and-drop widget canvas (line, gauge, value card, map, table) bound to device telemetry. | Required to call this an "IoT platform" with a straight face. |
 | ~~P1-6~~ | ✅ **OTA firmware** - upload firmware -> push to device groups -> progress tracking. | Most real IoT projects need OTA on day 1. |
-| P1-7 | **Mobile-friendly Web UI** — current admin is desktop-only; need a responsive read-only view for ops on the phone. | Tied to the UI overhaul (see "Frontend" below). |
+| P1-7 | ✅ **Mobile-friendly Web UI** — responsive layout landed (drawer sidebar, adaptive header, breakpoints); every page usable on a phone. A dedicated read-only "ops view" is still open. | Tied to the UI overhaul (see "Frontend" below). |
 | P1-8 | ✅ **i18n foundation** — `zh-CN` / `en-US` UI, language switcher and Element Plus locale sync have landed; continue translating new pages as they are added. | Keeps the console usable for both Chinese and English users. |
 
 ## P2 — protocol / driver expansion
@@ -38,11 +38,11 @@ This roadmap is the honest list of what is **missing**, **rough**, or **deserves
 | # | Item | Notes |
 |---|---|---|
 | P2-1 | **Modbus TCP/RTU** driver ✅ | most-requested industrial protocol |
-| P2-2 | **OPC UA** client driver | factory / SCADA integrations |
+| P2-2 | ✅ **OPC UA** client driver (Eclipse Milo, config page + docs) | factory / SCADA integrations |
 | P2-3 | **CoAP** server | low-power devices |
-| P2-4 | **HTTP webhook** ingress with HMAC verification ✅ | third-party platforms push to us |
+| P2-4 | ✅ **HTTP webhook** ingress with HMAC verification | third-party platforms push to us |
 | P2-5 | **LwM2M** driver | mobile / NB-IoT modules |
-| P2-6 | Driver SDK + Maven archetype `simple-iot-driver-archetype` | so contributors can publish drivers without forking |
+| P2-6 | ✅ **Driver SDK + Maven archetype `simple-iot-driver-archetype`** | so contributors can publish drivers without forking |
 
 ## P3 — frontend / UI overhaul (tracked separately in `UI-DESIGN.md`)
 
@@ -60,7 +60,7 @@ The current Web UI works, but visually it is closer to "internal admin tool" tha
 
 | # | Item |
 |---|---|
-| P4-1 | Helm chart + Kubernetes manifests |
+| P4-1 | ✅ Helm chart (`deploy/helm/simple-iot`) + Kubernetes manifests |
 | P4-2 | One-click cloud deploy buttons (Sealos / Zeabur / Render / Railway) |
 | P4-3 | Demo seed script — fake devices + simulated MQTT publisher |
 | P4-4 | English-language video tour (3–5 min) |
@@ -70,6 +70,9 @@ The current Web UI works, but visually it is closer to "internal admin tool" tha
 
 ## Done recently
 
+- ✅ OPC UA driver + config page + docs (P2-2), Driver SDK + archetype (P2-6), Helm chart (P4-1), mobile-responsive layout (P1-7)
+- ✅ Security hardening: Sa-Token skip-url narrowing, MQTT brute-force lockout
+- ✅ Fresh-install DB bootstrap fix: migrations auto-applied on first boot, `./deploy.sh migrate` for upgrades
 - ✅ v0.1.0 release - Spring Boot 4 + JDK 25 baseline
 - ✅ Bilingual README (EN + zh-CN)
 - ✅ Brand identity - logo, banner, tagline

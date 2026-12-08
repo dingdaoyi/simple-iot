@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **OPC UA driver** (`P2-2`) - Eclipse Milo client, per-device polling (`tb_opcua_config`), node-map `nodeId -> TSL property` with scale + data-type mapping, security modes NONE / SIGN / SIGN_ENCRYPT, username/password identity. Frontend config page (list / add / edit / test-poll) and zh + en guide pages.
+- **Driver SDK** (`P2-6`) - `driver-sdk` module with the `Driver` abstraction (`connect` / `disconnect` / `onMessage` / `sendCommand`) and a Maven archetype so contributors can publish drivers without forking.
+- **Helm chart** (`P4-1`) - `deploy/helm/simple-iot` for Kubernetes deploys (configurable replicas, resources, Ingress; Postgres / InfluxDB / RustFS as dependencies).
+- **Mobile-responsive layout** (`P1-7`) - sidebar collapses to a drawer, header adapts, global breakpoints; all pages usable on a phone.
+- **Core module tests** - `AlarmServiceTest`, `DeviceServiceTest` cover create / acknowledge / clear / comment and device CRUD / online / delete-guard paths (197 tests total).
+- **Security hardening** - Sa-Token skip-url list narrowed (`/dict/**` no longer fully public), MQTT brute-force protection (failed-auth lockout per client), password policy documented.
+- **Platform work-plan items 2.3 – 2.8** - Modbus `poll()` split, product-type tree cache, InfluxDB event-log pagination, MQTT auto-register (`simple.iot.auto-register`), TSL struct-field sync, protocol-channel enabled check before command dispatch.
+
+### Fixed
+- **Fresh-install database bootstrap** - `git clone && ./deploy.sh deploy` only applied `init.sql` (v0.1.0 baseline) and silently skipped `doc/sql/migrations/`, leaving 16 tables missing; the server crashed on startup. `doc/sql/migrate.sh` now runs after `init.sql` on first boot, applies every migration in filename order and records them in `schema_migrations`. `./deploy.sh update` calls the new `./deploy.sh migrate` so existing installs upgrade too. Six `CREATE INDEX` statements made idempotent.
+- **CI** - frontend lint job had been red for 5 pushes (131 errors); fixed, `pnpm lint` green again.
+- **Device latest data** stale / empty values (per-property `ORDER BY time DESC LIMIT 1`).
+- **MQTT property report without `msgId`** NPE; protocol-decode error log now carries context.
+- **Webhook** raw-JSON ingress wrapped to the standard protocol format; `responseError` NPE when no device connection.
+
 ## [0.3.0] - 2026-07-31
 
 ### Added

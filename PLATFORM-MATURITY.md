@@ -1,8 +1,10 @@
 # Simple IoT 平台成熟度评估与迭代规划
 
-> 最后更新：2026-07-23 (Sprint 3 完成后)
+> 最后更新：2026-12-08（OPC UA / Driver SDK / Helm / 移动端落地；全新安装 DB 修复）
 > 维护者：simple-iot 团队
 > 评估视角：从物联网平台**完整能力矩阵**出发，对标 ThingsBoard / 消智云 / KubeEdge
+>
+> 详细待办与复查记录见 [`doc/WORK_PLAN.md`](doc/WORK_PLAN.md)（第五梯队 = 2026-12-08 复查）。
 
 ---
 
@@ -26,7 +28,7 @@
 
 | 能力域 | 成熟度 | 已实现 | 缺失 |
 |--------|--------|--------|------|
-| 🔵 **设备接入** | 80% | MQTT Broker、HTTP Webhook、TCP Server、Modbus TCP 轮询 | OPC UA、CoAP、LwM2M、MQTT TLS |
+| 🔵 **设备接入** | 88% | MQTT Broker、HTTP Webhook、TCP Server、Modbus TCP 轮询、**OPC UA 客户端(Eclipse Milo)** | CoAP、LwM2M、MQTT TLS |
 | 🟢 **设备管理** | 85% | CRUD、分组、标签、设备影子、**网关-子设备拓扑(parentId)**、**批量指令** | 设备生命周期事件 |
 | 🟢 **物模型** | 85% | 属性/服务/事件、Java/JS/Groovy/Lua 协议解析 | 子设备物模型、物模型版本管理 |
 | 🟢 **规则引擎** | 85% | 可视化编排、**14 种节点**(含定时触发)、调试日志、执行日志 | 批处理节点、规则链版本管理 |

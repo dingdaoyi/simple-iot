@@ -70,9 +70,10 @@
 
 ---
 
-### 1.5 补充核心模块测试
+### 1.5 补充核心模块测试 🔶 部分完成
 
-- [ ] 完成
+- [x] AlarmService / DeviceService 已补（`AlarmServiceTest`、`DeviceServiceTest`，commit c7480df）
+- [ ] DeviceShadowService / UserService / ProductService / InfluxDataProcessor 核心路径仍无测试
 
 当前 40 个测试文件 / 369 个主代码文件 ≈ 10.8% 文件覆盖率，160 个 `@Test` 用例。规则引擎覆盖好，但核心业务模块裸奔。
 
@@ -252,9 +253,9 @@
 
 ---
 
-### 4.2 Driver SDK（ROADMAP P2-6）
+### 4.2 Driver SDK（ROADMAP P2-6）✅
 
-- [ ] 完成
+- [x] 完成（commit 2cedcd2：`driver-sdk` 模块 + 示例 archetype）
 
 **范围:**
 1. 抽象 `Driver` 接口：`connect()` / `disconnect()` / `onMessage()` / `sendCommand()`
@@ -265,9 +266,9 @@
 
 ---
 
-### 4.3 移动端适配（ROADMAP P1-7）
+### 4.3 移动端适配（ROADMAP P1-7）✅
 
-- [ ] 完成
+- [x] 完成（commit e51b59a：响应式布局 / 抽屉侧栏 / 全局断点；只读运维视图未做）
 
 **范围:**
 1. 响应式布局（Element Plus 的 `el-row`/`el-col` 断点）
@@ -277,9 +278,9 @@
 
 ---
 
-### 4.4 Helm Chart（ROADMAP P4-1）
+### 4.4 Helm Chart（ROADMAP P4-1）✅
 
-- [ ] 完成
+- [x] 完成（commit 978b646：`deploy/helm/simple-iot`）
 
 **范围:**
 1. `deploy/helm/simple-iot/` 目录
@@ -290,15 +291,54 @@
 
 ---
 
-### 4.5 OPC UA 驱动（ROADMAP P2-2）
+### 4.5 OPC UA 驱动（ROADMAP P2-2）✅
 
-- [ ] 完成
+- [x] 完成（后端 commit c2de085；前端配置页 + 中英文文档 2026-12-08 补齐）
 
 **范围:**
 1. 集成 Eclipse Milo 客户端
 2. 节点浏览 + 订阅
 3. 数据类型映射到物模型
 4. 前端驱动配置页面
+
+---
+
+## 第五梯队：2026-12-08 复查发现
+
+> 时隔 4 个月复查（HEAD e51b59a → 本轮）。按"用户 clone 下来能不能跑"和"CI 是不是绿的"两条线扫了一遍。
+
+### 5.1 全新安装数据库缺 16 张表（P0）✅
+
+- [x] 完成（commit 27570bc）
+
+**现象:** `git clone && ./deploy.sh deploy` 只执行 `init.sql`（v0.1.0 基线，20 张表），postgres entrypoint 会忽略 `migrations/` 子目录，`tb_modbus_config` / `tb_opcua_config` 等 16 张表不存在，`iot-server` 启动时 `@PostConstruct` 查表直接崩。README 承诺的"60 秒可用"对新用户是假的。
+
+**修复:** `doc/sql/migrate.sh`（entrypoint 按文件名排序在 `init.sql` 之后执行）+ `schema_migrations` 追踪表 + `deploy.sh migrate` / `update` 自动调用。用一次性 postgres 容器验证：修前 20 张表，修后 37 张，重跑幂等。
+
+**规则:** 以后新表只加 `migrations/`，**不要再往 `init.sql` 里抄**。
+
+### 5.2 CI 前端 Lint 连红 5 次 ✅
+
+- [x] 完成（commit c387ea5）
+
+**现象:** main 最近 5 次 push 的 CI 前端 job 全在 `pnpm lint` 挂掉（131 errors），README 的 CI 徽章是红的；Deploy workflow 不依赖 lint 所以 demo 一直是新代码，没人发现。
+
+**修复:** `eslint --fix` 114 处 + 手工 12 处（未用的 `catch (e)`、未用变量、一行多语句）。无行为变更。
+
+### 5.3 OPC UA 没有前端页面 ✅
+
+- [x] 完成（commit 8543b24）
+
+4.5 的范围里写了"前端驱动配置页面"，但 c2de085 只提交了后端。已补 `views/opcua/index.vue` + 路由 + 菜单 i18n + 中英文文档。
+
+### 5.4 仍然开放
+
+- [ ] 3.2 清理 `useTable.js` 兼容代码
+- [ ] 3.3 前端测试（Vitest）
+- [ ] 1.5 剩余模块测试（见上）
+- [ ] MQTT TLS：1883 明文公网暴露，设备侧无证书 / TLS 选项（PLATFORM-MATURITY 设备接入一栏）
+- [ ] 告警升级策略（warning 30min 未清除 → critical）
+- [ ] 时序降采样（1 年前数据按小时聚合）
 
 ---
 
@@ -365,7 +405,7 @@
 - [ ] 1.2 InfluxDB 批量查询（待定，当前方案有意为之）
 - [x] 1.3 密码正则优化 ✅
 - [x] 1.4 关闭生产 SQL 日志 ✅
-- [ ] 1.5 核心模块测试
+- [~] 1.5 核心模块测试（Alarm/Device 已补，Shadow/User/Product/Influx 待补）
 - [x] 2.1 设备删除校验 ✅
 - [x] 2.2 指令下发日志 ✅
 - [x] 2.3 Modbus poll() 拆分 ✅
@@ -378,7 +418,10 @@
 - [ ] 3.2 清理兼容代码
 - [ ] 3.3 前端测试
 - [x] 4.1 多租户 ⏭️ 跳过
-- [ ] 4.2 Driver SDK
-- [ ] 4.3 移动端适配
-- [ ] 4.4 Helm Chart
-- [ ] 4.5 OPC UA 驱动
+- [x] 4.2 Driver SDK ✅
+- [x] 4.3 移动端适配 ✅
+- [x] 4.4 Helm Chart ✅
+- [x] 4.5 OPC UA 驱动 ✅
+- [x] 5.1 全新安装 DB 缺表修复 ✅
+- [x] 5.2 CI lint 修复 ✅
+- [x] 5.3 OPC UA 前端页面 ✅
