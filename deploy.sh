@@ -244,10 +244,18 @@ restore() {
     log_info "恢复完成 (建议重启: ./deploy.sh restart)"
 }
 
+# 应用数据库迁移 (已应用过的文件记录在 schema_migrations, 自动跳过)
+migrate() {
+    log_info "应用数据库迁移..."
+    docker compose exec -T postgres sh /docker-entrypoint-initdb.d/migrate.sh
+    log_info "迁移完成"
+}
+
 # 更新部署
 update() {
     log_info "更新部署..."
     git pull
+    migrate
     build
     restart
     log_info "更新完成"
@@ -269,7 +277,8 @@ help() {
     echo "  status    - 查看服务状态"
     echo "  clean     - 清理所有数据"
     echo "  deploy    - 完整部署 (检查InfluxDB + init + build + start)"
-    echo "  update    - 更新部署 (git pull + build + restart)"
+    echo "  update    - 更新部署 (git pull + migrate + build + restart)"
+    echo "  migrate   - 应用数据库迁移 (幂等, 升级前执行)"
     echo "  influxdb  - 安装 InfluxDB 3 (使用官方脚本)"
     echo "  backup    - 备份 Postgres + RustFS 到 backups/"
     echo "  restore   - 恢复备份 (用法: ./deploy.sh restore <timestamp>)"
@@ -311,6 +320,10 @@ case "$1" in
         ;;
     update)
         update
+        ;;
+    migrate)
+        check_docker
+        migrate
         ;;
     backup)
         check_docker

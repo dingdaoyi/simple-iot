@@ -22,6 +22,6 @@ COMMENT ON COLUMN tb_rule_execution_log.device_key IS '设备Key';
 COMMENT ON COLUMN tb_rule_execution_log.traces IS '执行轨迹(JSON)';
 COMMENT ON COLUMN tb_rule_execution_log.input_snapshot IS '输入快照(JSON)';
 
-CREATE INDEX idx_rule_exec_log_chain ON tb_rule_execution_log(rule_chain_id);
-CREATE INDEX idx_rule_exec_log_device ON tb_rule_execution_log(device_key);
-CREATE INDEX idx_rule_exec_log_time ON tb_rule_execution_log(create_time);
+CREATE INDEX IF NOT EXISTS idx_rule_exec_log_chain ON tb_rule_execution_log(rule_chain_id);
+CREATE INDEX IF NOT EXISTS idx_rule_exec_log_device ON tb_rule_execution_log(device_key);
+CREATE INDEX IF NOT EXISTS idx_rule_exec_log_time ON tb_rule_execution_log(create_time);

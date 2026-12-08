@@ -15,4 +15,4 @@ COMMENT ON COLUMN tb_alarm_comment.comment IS '评论内容';
 COMMENT ON COLUMN tb_alarm_comment.action IS '操作类型: COMMENT, ACKNOWLEDGE, CLEAR, ESCALATE';
 COMMENT ON COLUMN tb_alarm_comment.author IS '操作人';
 
-CREATE INDEX idx_alarm_comment_alarm_id ON tb_alarm_comment(alarm_id);
+CREATE INDEX IF NOT EXISTS idx_alarm_comment_alarm_id ON tb_alarm_comment(alarm_id);

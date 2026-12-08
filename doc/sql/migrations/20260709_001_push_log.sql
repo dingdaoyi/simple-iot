@@ -25,5 +25,5 @@ COMMENT ON COLUMN tb_push_log.response_body    IS '响应体(截断)';
 COMMENT ON COLUMN tb_push_log.device_key       IS '触发设备';
 COMMENT ON COLUMN tb_push_log.duration_ms      IS '耗时(毫秒)';
 
-CREATE INDEX idx_push_log_config_id ON tb_push_log(push_config_id);
-CREATE INDEX idx_push_log_create_time ON tb_push_log(create_time);
+CREATE INDEX IF NOT EXISTS idx_push_log_config_id ON tb_push_log(push_config_id);
+CREATE INDEX IF NOT EXISTS idx_push_log_create_time ON tb_push_log(create_time);
