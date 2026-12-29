@@ -70,6 +70,8 @@ The current Web UI works, but visually it is closer to "internal admin tool" tha
 
 ## Done recently
 
+- ✅ One-click, read-only demo identity with server-side access restrictions
+
 - ✅ OPC UA driver + config page + docs (P2-2), Driver SDK + archetype (P2-6), Helm chart (P4-1), mobile-responsive layout (P1-7)
 - ✅ Security hardening: Sa-Token skip-url narrowing, MQTT brute-force lockout
 - ✅ Fresh-install DB bootstrap fix: migrations auto-applied on first boot, `./deploy.sh migrate` for upgrades

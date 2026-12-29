@@ -45,12 +45,17 @@ public class SaTokenConfigure implements WebMvcConfigurer {
     @Resource
     private RateLimitInterceptor rateLimitInterceptor;
 
+    @Resource
+    private DemoAccess demoAccess;
+
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         SaInterceptor interceptor = new SaInterceptor(handle -> StpUtil.checkLogin());
         registry.addInterceptor(interceptor).addPathPatterns("/**")
                 .excludePathPatterns(DEFAULT_SKIP_URL)
-                .excludePathPatterns(ssoProperties.getSkipUrl());
+                .excludePathPatterns(ssoProperties.getSkipUrl())
+                .excludePathPatterns("/demo/access", "/demo/login");
+        registry.addInterceptor(demoAccess).addPathPatterns("/**");
         // ponytail: 120 req/min per IP, in-memory. Redis bucket for multi-node.
         registry.addInterceptor(rateLimitInterceptor).addPathPatterns("/**")
                 .excludePathPatterns(DEFAULT_SKIP_URL)

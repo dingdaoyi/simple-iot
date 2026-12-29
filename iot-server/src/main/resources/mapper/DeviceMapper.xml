@@ -64,8 +64,11 @@
                  left join tb_product pd on pd.id = dvs.product_id
                  left join tb_product_type pt on pd.product_type_id = pt.id
         <where>
+            <if test="query.publicDemoDeviceKey != null">
+                AND dvs.device_key = #{query.publicDemoDeviceKey}
+            </if>
             <if test="query.productTypeId != null">
-                pt.id=#{query.productTypeId}
+                AND pt.id=#{query.productTypeId}
             </if>
             <if test="query.productId != null">
                 and pd.id =#{query.productId}

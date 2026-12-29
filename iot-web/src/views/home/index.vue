@@ -18,8 +18,10 @@ import { useRouter } from 'vue-router'
 import { getDashboardStatistics } from '@/api/dashboard'
 import { alarmPageApi, alarmStatisticsApi, devicePageApi } from '@/api/index.js'
 import AlarmDetailDialog from '@/components/AlarmDetailDialog.vue'
+import { useAccountStore } from '@/store'
 
 const router = useRouter()
+const account = useAccountStore()
 const { t, locale } = useI18n()
 
 const stats = ref({
@@ -98,7 +100,7 @@ const quickLinks = computed(() => [
   { name: t('menu.ruleChain'), icon: Lightning, path: '/rule-chain', color: 'var(--iot-color-warning)' },
   { name: t('menu.alarm'), icon: Bell, path: '/alarm', color: 'var(--iot-color-danger)' },
   { name: t('common.settings'), icon: Setting, path: '/icon', color: 'var(--iot-color-accent)' },
-])
+].filter(item => !account.readOnly || ['/device', '/alarm'].includes(item.path)))
 
 // 跳转页面
 function navigateTo(path) {

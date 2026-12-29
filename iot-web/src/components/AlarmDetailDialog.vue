@@ -3,6 +3,7 @@ import { Check, Close } from '@element-plus/icons-vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { alarmAcknowledgeApi, alarmClearApi } from '@/api/index.js'
+import { useAccountStore } from '@/store'
 
 const props = defineProps({
   modelValue: {
@@ -17,6 +18,7 @@ const props = defineProps({
 
 const emits = defineEmits(['update:modelValue', 'refresh'])
 const { t, locale } = useI18n()
+const account = useAccountStore()
 
 // 获取严重程度标签
 function getSeverityTag(severity) {
@@ -191,7 +193,7 @@ async function handleClear() {
       <div class="dialog-footer">
         <div class="footer-actions">
           <el-button
-            v-if="alarm?.status === 'ACTIVE'"
+            v-if="!account.readOnly && alarm?.status === 'ACTIVE'"
             class="btn-acknowledge"
             @click="handleAcknowledge"
           >
@@ -199,7 +201,7 @@ async function handleClear() {
             {{ t('alarm.acknowledge_alarm') }}
           </el-button>
           <el-button
-            v-if="alarm?.status !== 'CLEARED'"
+            v-if="!account.readOnly && alarm?.status !== 'CLEARED'"
             class="btn-clear"
             @click="handleClear"
           >

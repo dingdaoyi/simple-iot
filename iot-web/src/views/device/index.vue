@@ -8,10 +8,12 @@ import { batchDeviceServiceApi, deviceDeleteApi, devicePageApi, manufacturerList
 import IotTable from '@/components/IotTable.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useTable } from '@/composables/useTable.js'
+import { useAccountStore } from '@/store'
 import { activateOpts, onlineOpts } from '@/utils/base.jsx'
 import EditDia from '@/views/device/widget/editDia.vue'
 
 const router = useRouter()
+const account = useAccountStore()
 const { t } = useI18n()
 const parentId = ref(-1)
 const productTypeList = ref([])
@@ -19,10 +21,7 @@ const manufacturerListOpt = ref([])
 const productListOpt = ref([])
 
 const column = computed(() => [
-  {
-    type: 'selection',
-    width: 55,
-  },
+  ...account.readOnly ? [] : [{ type: 'selection', width: 55 }],
   {
     prop: 'productTypeName',
     label: t('product.product_type'),
@@ -192,6 +191,8 @@ function resetFilters() {
 
 onMounted(() => {
   updatePage()
+  if (account.readOnly)
+    return
   productTypeListApi()
     .then(({ data }) => {
       productTypeList.value = data
@@ -212,7 +213,7 @@ onMounted(() => {
     <div class="search-bar glass-card">
       <el-form :inline="false" class="search-form">
         <div class="form-row">
-          <el-form-item :label="t('product.product_type')">
+          <el-form-item v-if="!account.readOnly" :label="t('product.product_type')">
             <el-select
               v-model="params.productTypeId"
               :placeholder="t('common.placeholder_select', { field: t('product.product_type') })"
@@ -229,7 +230,7 @@ onMounted(() => {
             </el-select>
           </el-form-item>
 
-          <el-form-item :label="t('device.manufacturer')">
+          <el-form-item v-if="!account.readOnly" :label="t('device.manufacturer')">
             <el-select
               v-model="params.manufacturer"
               :placeholder="t('common.placeholder_select', { field: t('device.manufacturer') })"
@@ -246,7 +247,7 @@ onMounted(() => {
             </el-select>
           </el-form-item>
 
-          <el-form-item :label="t('device.product_model')">
+          <el-form-item v-if="!account.readOnly" :label="t('device.product_model')">
             <el-select
               v-model="params.productId"
               :placeholder="t('common.placeholder_select', { field: t('device.product_model') })"
@@ -275,14 +276,14 @@ onMounted(() => {
           <el-button :icon="RefreshRight" @click="resetFilters">
             {{ t('common.reset') }}
           </el-button>
-          <el-button :icon="Download" @click="() => window.open('/iot/device/export')">
+          <el-button v-if="!account.readOnly" :icon="Download" @click="() => window.open('/iot/device/export')">
             导出 Excel
           </el-button>
-          <el-button type="primary" @click="onAdd">
+          <el-button v-if="!account.readOnly" type="primary" @click="onAdd">
             <span class="btn-icon">+</span>
             {{ t('device.add_device') }}
           </el-button>
-          <el-button type="warning" :disabled="selectedRows.length === 0" @click="onBatchCommand">
+          <el-button v-if="!account.readOnly" type="warning" :disabled="selectedRows.length === 0" @click="onBatchCommand">
             批量指令 ({{ selectedRows.length }})
           </el-button>
         </div>
@@ -303,15 +304,18 @@ onMounted(() => {
         @selection-change="(val) => selectedRows = val"
       >
         <template #cz="{ row }">
-          <el-button type="primary" link :icon="Monitor" @click="showDetails(row)">
-            {{ t('device.device_detail') }}
-          </el-button>
-          <el-button type="primary" link :icon="Edit" @click="onEdit(row)">
-            {{ t('common.edit') }}
-          </el-button>
-          <el-button type="danger" link :icon="Delete" @click="onDelete(row)">
-            {{ t('common.delete') }}
-          </el-button>
+          <span v-if="account.readOnly">—</span>
+          <template v-else>
+            <el-button type="primary" link :icon="Monitor" @click="showDetails(row)">
+              {{ t('device.device_detail') }}
+            </el-button>
+            <el-button type="primary" link :icon="Edit" @click="onEdit(row)">
+              {{ t('common.edit') }}
+            </el-button>
+            <el-button type="danger" link :icon="Delete" @click="onDelete(row)">
+              {{ t('common.delete') }}
+            </el-button>
+          </template>
         </template>
       </IotTable>
     </div>

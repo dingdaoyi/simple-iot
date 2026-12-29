@@ -18,6 +18,9 @@ public class DevicePageQuery extends PageQuery {
     @Schema(description = "设备编号")
     private String deviceKey;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String publicDemoDeviceKey;
+
     /**
      * 产品类型id
      */

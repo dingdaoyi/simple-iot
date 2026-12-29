@@ -16,5 +16,8 @@ router.beforeEach(async (to) => {
     return `/login?redirect=${encodeURIComponent(to.fullPath)}`
   }
 
+  if (store.readOnly && !['/home', '/device', '/alarm'].includes(to.path)) {
+    return '/home'
+  }
   return true
 })

@@ -1,5 +1,7 @@
 package com.github.dingdaoyi.controller.iot;
 
+import com.github.dingdaoyi.config.satoken.DemoAccess;
+import com.github.dingdaoyi.demo.DemoTelemetryConstants;
 import com.github.dingdaoyi.entity.Device;
 import com.github.dingdaoyi.core.base.BaseResult;
 import com.github.dingdaoyi.core.base.PageResult;
@@ -64,7 +66,15 @@ public class DeviceController {
     @PostMapping("page")
     @Operation(summary = "设备分页列表")
     public PageResult<DevicePageVo> page(@RequestBody @Valid DevicePageQuery query) {
-        return deviceService.pageByQuery(query);
+        boolean visitor = DemoAccess.restrictPage(query);
+        if (visitor) {
+            query.setPublicDemoDeviceKey(DemoTelemetryConstants.DEVICE_KEY);
+        }
+        var page = deviceService.pageByQuery(query);
+        if (visitor) {
+            page.getData().forEach(device -> device.setDeviceSecret(null));
+        }
+        return page;
     }
     @GetMapping("list")
     @Operation(summary = "设备编号搜索")

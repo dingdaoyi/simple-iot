@@ -1,9 +1,10 @@
 <script setup>
-import { getCurrentInstance, reactive, ref } from 'vue'
+import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { changePasswordApi, Index } from '@/api'
 import { useAccountStore, useThemeStore } from '@/store'
+import request from '@/utils/request'
 import LoginBg from './weight/LoginBg'
 
 const { t } = useI18n()
@@ -66,8 +67,32 @@ const pwdRules = {
     },
   ],
 }
+const demoAvailable = ref(false)
 const loginForm = ref(null)
 const changePwdFormRef = ref(null)
+
+onMounted(async () => {
+  try {
+    const { data } = await request.get('/demo/access', { silent: true })
+    demoAvailable.value = data === true
+  }
+  catch {}
+})
+
+async function enterDemo() {
+  if (state.loading)
+    return
+  state.loading = true
+  try {
+    const { data } = await request.post('/demo/login')
+    store.setToken({ ...data.tokenInfo, readOnly: data.readOnly })
+    router.push('/home')
+  }
+  catch {}
+  finally {
+    state.loading = false
+  }
+}
 
 function onSubmit() {
   if (state.loading)
@@ -149,6 +174,14 @@ function showPass(e) {
             <template v-if="!state.showChangePwd">
               <div class="text-center text-28px mb-12px color-primary lh-40px">
                 {{ t('login.title') }}
+              </div>
+              <div v-if="demoAvailable" class="mb-16px">
+                <el-button class="w-full" type="primary" :loading="state.loading" @click="enterDemo">
+                  {{ t('login.demo_enter') }}
+                </el-button>
+                <p class="mt-8px text-center text-13px">
+                  {{ t('login.demo_hint') }}
+                </p>
               </div>
               <el-form ref="loginForm" :model="form" :rules="rules" label-position="top">
                 <el-form-item :label="t('login.username')" prop="username">

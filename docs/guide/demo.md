@@ -1,6 +1,6 @@
 # Live Demo
 
-> Preview Simple IoT before installing it yourself. The demo requires a login.
+> Browse the real dashboard, sample device, and alarms without installing anything.
 
 ## Where
 
@@ -9,13 +9,9 @@
 The demo uses a [Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/).
 Its address can change when the tunnel restarts. Bookmark this documentation page rather than the temporary link.
 
-## Demo access
+## Enter as a visitor
 
-The self-hosted default credentials do not work on the online demo. Use a demo account provided by the maintainer, or follow the self-hosting instructions below to try the full platform.
-
-## What to look at
-
-After signing in, explore your account's available features, such as the dashboard, devices, protocol drivers, rules, and telemetry history. Do not upload sensitive data to the shared demo.
+On the login page, click **Enter public demo**. No username or password is needed. You can browse the dashboard, sample device, and its alarms; settings, device commands, and other changes are disabled so the next visitor sees the same demo.
 
 ## Want the full thing?
 
