@@ -2,6 +2,8 @@ package com.github.dingdaoyi.controller.iot;
 
 import com.github.dingdaoyi.auth.AuthUtil;
 import com.github.dingdaoyi.config.AuditLog;
+import com.github.dingdaoyi.config.satoken.DemoAccess;
+import com.github.dingdaoyi.demo.DemoTelemetryConstants;
 import com.github.dingdaoyi.core.base.BaseResult;
 import com.github.dingdaoyi.core.base.PageResult;
 import com.github.dingdaoyi.core.enums.ResultCode;
@@ -39,8 +41,13 @@ public class AlarmController {
     @Operation(summary = "告警详情")
     public BaseResult<Alarm> details(@PathVariable Integer id) {
         Alarm alarm = alarmService.getById(id);
-        if (alarm == null) {
+        boolean visitor = DemoAccess.isCurrentVisitor();
+        if (alarm == null || (visitor && !DemoTelemetryConstants.DEVICE_KEY.equals(alarm.getDeviceKey()))) {
             return BaseResult.fail(ResultCode.NOT_FOUND.getCode(), "告警不存在");
+        }
+        if (visitor) {
+            alarm.setDetails(null);
+            alarm.setClearBy(null);
         }
         return BaseResult.success(alarm);
     }
@@ -48,7 +55,15 @@ public class AlarmController {
     @PostMapping("page")
     @Operation(summary = "告警分页列表")
     public PageResult<AlarmPageVo> page(@RequestBody AlarmPageQuery query) {
-        return alarmService.pageByQuery(query);
+        boolean visitor = DemoAccess.restrictPage(query);
+        if (visitor) {
+            query.setDeviceKey(DemoTelemetryConstants.DEVICE_KEY);
+        }
+        var page = alarmService.pageByQuery(query);
+        if (visitor) {
+            page.getData().forEach(alarm -> alarm.setDetails(null));
+        }
+        return page;
     }
 
     @PutMapping("{id}/acknowledge")
@@ -137,7 +152,10 @@ public class AlarmController {
     @GetMapping("statistics")
     @Operation(summary = "告警统计")
     public BaseResult<Map<String, Object>> statistics() {
-        long activeCount = alarmService.countActiveAlarms();
+        long activeCount = DemoAccess.isCurrentVisitor()
+                ? alarmService.lambdaQuery().eq(Alarm::getDeviceKey, DemoTelemetryConstants.DEVICE_KEY)
+                        .eq(Alarm::getStatus, AlarmStatus.ACTIVE).count()
+                : alarmService.countActiveAlarms();
         return BaseResult.success(Map.of(
             "activeCount", activeCount,
             "severityOptions", Arrays.stream(AlarmSeverity.values())

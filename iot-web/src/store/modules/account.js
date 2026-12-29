@@ -10,7 +10,9 @@ export const useAccountStore = defineStore({
     userinfo: null,
     menuData: [], // 树列表
   }),
-  getters: {},
+  getters: {
+    readOnly: state => state.authorization?.readOnly === true,
+  },
   actions: {
     setToken(data) {
       this.authorization = data

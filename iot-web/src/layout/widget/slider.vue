@@ -3,16 +3,21 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useSidebar } from '@/composables/useSidebar.js'
+import { useAccountStore } from '@/store'
 
 const route = useRoute()
 const router = useRouter()
+const account = useAccountStore()
 const { t, te } = useI18n()
 const { isCollapsed, isMobileOpen, closeMobile } = useSidebar()
 
 const menuTree = computed(() => {
   const allRoutes = router.options.routes
   const loyoutChild = allRoutes.find(item => item.name === 'layout')
-  return loyoutChild.children
+  if (!account.readOnly)
+    return loyoutChild.children
+  return loyoutChild.children.flatMap(item => item.children || [item])
+    .filter(item => ['/home', '/device', '/alarm'].includes(item.path))
 })
 
 function menuLabel(item) {

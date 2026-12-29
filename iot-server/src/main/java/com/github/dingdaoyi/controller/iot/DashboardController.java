@@ -2,6 +2,8 @@ package com.github.dingdaoyi.controller.iot;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.github.dingdaoyi.core.base.BaseResult;
+import com.github.dingdaoyi.config.satoken.DemoAccess;
+import com.github.dingdaoyi.demo.DemoTelemetryConstants;
 import com.github.dingdaoyi.entity.Alarm;
 import com.github.dingdaoyi.entity.Dashboard;
 import com.github.dingdaoyi.entity.Device;
@@ -37,6 +39,9 @@ public class DashboardController {
     public BaseResult<Map<String, Object>> statistics() {
         Map<String, Object> stats = new LinkedHashMap<>();
 
+        if (DemoAccess.isCurrentVisitor()) {
+            return demoStatistics();
+        }
         // 设备统计
         List<Device> devices = deviceMapper.selectList(null);
         long total = devices.size();
@@ -76,6 +81,15 @@ public class DashboardController {
         stats.put("diskUsage", diskUsage);
 
         return BaseResult.success(stats);
+    }
+
+    private BaseResult<Map<String, Object>> demoStatistics() {
+        var devices = deviceMapper.selectList(new QueryWrapper<Device>()
+                .eq("device_key", DemoTelemetryConstants.DEVICE_KEY));
+        long online = devices.stream().filter(d -> Boolean.TRUE.equals(d.getOnline())).count();
+        return BaseResult.success(Map.of("total", devices.size(), "online", online,
+                "offline", devices.size() - online, "todayAdd", devices.stream()
+                        .filter(d -> d.getCreateTime() != null && d.getCreateTime().toLocalDate().equals(LocalDate.now())).count()));
     }
 
     @GetMapping("list")

@@ -14,6 +14,8 @@ import PageHeader from '@/components/PageHeader.vue'
 import { useTable } from '@/composables/useTable.js'
 import { useAccountStore } from '@/store/modules/account'
 
+const account = useAccountStore()
+
 const { t } = useI18n()
 // 统计数据
 const statistics = ref({
@@ -282,8 +284,8 @@ onMounted(() => {
   updatePage()
   loadStatistics()
   // ponytail: WS refresh on new alarm, debounced via setTimeout to avoid bursts
-  const token = useAccountStore().authorization?.tokenValue
-  if (!token)
+  const token = account.authorization?.tokenValue
+  if (!token || account.readOnly)
     return
   const proto = location.protocol === 'https:' ? 'wss' : 'ws'
   alarmWs = new WebSocket(`${proto}://${location.host}/iot/ws/iot?token=${token}`)
@@ -373,7 +375,7 @@ onUnmounted(() => {
           <el-button :icon="RefreshRight" @click="onReset">
             {{ t('common.reset') }}
           </el-button>
-          <el-button :icon="Download" @click="() => window.open('/iot/alarm/export')">
+          <el-button v-if="!account.readOnly" :icon="Download" @click="() => window.open('/iot/alarm/export')">
             导出 Excel
           </el-button>
         </div>
@@ -416,7 +418,7 @@ onUnmounted(() => {
             {{ t('alarm.detail') }}
           </el-button>
           <el-button
-            v-if="row.status === 'ACTIVE'"
+            v-if="!account.readOnly && row.status === 'ACTIVE'"
             type="warning"
             link
             @click="handleAcknowledge(row)"
@@ -425,7 +427,7 @@ onUnmounted(() => {
             {{ t('alarm.confirm') }}
           </el-button>
           <el-button
-            v-if="row.status !== 'CLEARED'"
+            v-if="!account.readOnly && row.status !== 'CLEARED'"
             type="success"
             link
             @click="handleClear(row)"
@@ -474,7 +476,7 @@ onUnmounted(() => {
       <template #footer>
         <div class="dialog-footer">
           <el-button
-            v-if="currentAlarm?.status === 'ACTIVE'"
+            v-if="!account.readOnly && currentAlarm?.status === 'ACTIVE'"
             class="btn-acknowledge"
             @click="handleAcknowledgeInDetail"
           >
@@ -482,7 +484,7 @@ onUnmounted(() => {
             {{ t('alarm.acknowledge_alarm') }}
           </el-button>
           <el-button
-            v-if="currentAlarm?.status !== 'CLEARED'"
+            v-if="!account.readOnly && currentAlarm?.status !== 'CLEARED'"
             class="btn-clear"
             @click="handleClearInDetail"
           >

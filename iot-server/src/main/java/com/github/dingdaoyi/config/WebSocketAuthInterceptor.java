@@ -1,6 +1,7 @@
 package com.github.dingdaoyi.config;
 
 import com.github.dingdaoyi.auth.AuthUtil;
+import com.github.dingdaoyi.config.satoken.DemoAccess;
 import cn.dev33.satoken.stp.StpUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
@@ -27,7 +28,7 @@ public class WebSocketAuthInterceptor implements HandshakeInterceptor {
             String token = servletRequest.getServletRequest().getParameter("token");
             if (token != null && !token.isEmpty()) {
                 Object loginId = StpUtil.getLoginIdByToken(token);
-                if (loginId != null) {
+                if (loginId != null && !DemoAccess.isVisitor(loginId)) {
                     attributes.put("userId", loginId);
                     attributes.put("username", AuthUtil.getUsername());
                     return true;

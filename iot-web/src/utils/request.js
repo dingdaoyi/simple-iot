@@ -45,11 +45,14 @@ service.interceptors.response.use(
     }
     if (res.code === 1 || res.code === 200 || response.config.backOtherCode)
       return res
-    ElMessage.error(res?.msg || '请求出错')
+    if (!response.config.silent)
+      ElMessage.error(res?.msg || '请求出错')
     return Promise.reject(res)
   },
   // 响应失败进入第2个函数，该函数的参数是错误对象
   async (error) => {
+    if (error.config?.silent)
+      return Promise.reject(error)
     const user = useAccountStore()
     // 网络错误（超时、连接断开等）时 error.response 为 undefined
     if (!error.response) {
