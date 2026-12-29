@@ -1,5 +1,6 @@
 package com.github.dingdaoyi.controller.iot;
 
+import com.github.dingdaoyi.config.satoken.DemoAccess;
 import com.github.dingdaoyi.entity.Product;
 import com.github.dingdaoyi.core.base.BaseResult;
 import com.github.dingdaoyi.core.base.PageResult;
@@ -39,16 +40,19 @@ public class ProductController {
     public BaseResult<List<Product>> list(
             @RequestParam(required = false) Integer productTypeId,
             @RequestParam(required = false) String manufacturer) {
-        if (productTypeId == null && manufacturer == null) {
-            return BaseResult.success(productService.list());
-        }
-        return BaseResult.success(productService.listByType(productTypeId, manufacturer));
+        var products = productTypeId == null && manufacturer == null
+                ? productService.list() : productService.listByType(productTypeId, manufacturer);
+        if (DemoAccess.isWorkflowVisitor()) products.forEach(product -> product.setProductKey(null));
+        return BaseResult.success(products);
     }
 
     @PostMapping("page")
     @Operation(summary = "分页获取")
     public PageResult<ProductPageVo> page(@RequestBody ProductPageQuery pageQuery) {
-        return productService.pageByQuery(pageQuery);
+        boolean visitor = DemoAccess.restrictPage(pageQuery);
+        var result = productService.pageByQuery(pageQuery);
+        if (!visitor) result.getData().forEach(product -> product.setTrialEditable(null));
+        return result;
     }
 
     @PostMapping
@@ -60,13 +64,27 @@ public class ProductController {
         if (productService.existsUnique(query.getModel(), query.getManufacturer(), query.getProductTypeId())) {
             return BaseResult.fail(ResultCode.BAD_REQUEST.getCode(), "产品已存在,请勿重复添加!");
         }
-        return BaseResult.success(productService.add(query.toEntity()));
+        Product product = query.toEntity();
+        if (DemoAccess.isWorkflowVisitor()) {
+            product.setProtocolId(null);
+            product.setProductKey("trial-" + product.getProductKey().substring(0, 14));
+            product.setIcon(null);
+        }
+        return BaseResult.success(productService.add(product));
     }
 
     @PutMapping
     @Operation(summary = "修改产品")
     public BaseResult<Boolean> update(@RequestBody ProductUpdateQuery query) {
-        return BaseResult.success(productService.updateById(query.toEntity()));
+        Product product = query.toEntity();
+        if (DemoAccess.isWorkflowVisitor()) {
+            Product existing = product.getId() == null ? null : productService.getById(product.getId());
+            if (existing == null || !DemoAccess.isTrialKey(existing.getProductKey())) {
+                return BaseResult.fail("预置产品不可编辑");
+            }
+            product.setIcon(null);
+        }
+        return BaseResult.success(productService.updateById(product));
     }
 
 
@@ -86,7 +104,9 @@ public class ProductController {
     @GetMapping("{id}")
     @Operation(summary = "产品详情")
     public BaseResult<ProductVo> details(@PathVariable Integer id) {
-        return productService.details(id).map(BaseResult::success)
+        var product = productService.details(id);
+        if (DemoAccess.isWorkflowVisitor()) product.ifPresent(item -> item.setProductKey(null));
+        return product.map(BaseResult::success)
                 .orElse(BaseResult.fail("产品不存在"));
     }
 

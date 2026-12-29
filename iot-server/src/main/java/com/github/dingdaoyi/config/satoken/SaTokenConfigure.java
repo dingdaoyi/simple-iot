@@ -54,7 +54,7 @@ public class SaTokenConfigure implements WebMvcConfigurer {
         registry.addInterceptor(interceptor).addPathPatterns("/**")
                 .excludePathPatterns(DEFAULT_SKIP_URL)
                 .excludePathPatterns(ssoProperties.getSkipUrl())
-                .excludePathPatterns("/demo/access", "/demo/login");
+                .excludePathPatterns("/demo/access", "/demo/login", "/demo/workflow");
         registry.addInterceptor(demoAccess).addPathPatterns("/**");
         // ponytail: 120 req/min per IP, in-memory. Redis bucket for multi-node.
         registry.addInterceptor(rateLimitInterceptor).addPathPatterns("/**")

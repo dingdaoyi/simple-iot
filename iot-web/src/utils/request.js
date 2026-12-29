@@ -64,7 +64,8 @@ service.interceptors.response.use(
       user.clearToken()
       // 使用路由跳转，保持当前页面作为重定向参数
       const currentPath = window.location.hash.replace('#', '')
-      window.location.href = `#/login?redirect=${encodeURIComponent(currentPath)}`
+      if (!currentPath.startsWith('/login'))
+        window.location.href = `#/login?redirect=${encodeURIComponent(currentPath)}`
       return
     }
     ElMessage.error(data?.msg || error?.message || '请求出错')

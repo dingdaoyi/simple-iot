@@ -661,6 +661,8 @@ export default {
     login: 'Login',
     demo_enter: 'Enter public demo',
     demo_read_only: 'Read-only demo',
+    demo_workflow: 'Trial mode · No deletion',
+    demo_workflow_credentials: 'Trial login: admin / 123456. Deletion and device commands are disabled.',
     demo_hint: 'No password needed. Browse the dashboard, devices, and alarms.',
     login_failed: 'Login failed',
     login_success: 'Login succeeded',

@@ -661,6 +661,8 @@ export default {
     login: '登录',
     demo_enter: '进入公开演示',
     demo_read_only: '只读演示',
+    demo_workflow: '流程演示 · 禁止删除',
+    demo_workflow_credentials: '演示账号 admin，密码 123456；不能删除或操作真实设备。',
     demo_hint: '无需密码，可浏览仪表盘、设备和告警。',
     login_failed: '登录失败',
     login_success: '登录成功',

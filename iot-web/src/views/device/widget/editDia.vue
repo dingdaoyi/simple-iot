@@ -3,10 +3,11 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { deviceAddApi, deviceEditeApi, manufacturerListApi, productListApi } from '@/api'
 import { useForm } from '@/composables/useForm.js'
+import { useAccountStore } from '@/store'
 
 const props = defineProps(['datas', 'productTypeList', 'modelValue'])
-
 const emits = defineEmits(['update', 'update:modelValue'])
+const account = useAccountStore()
 const { t } = useI18n()
 
 const manufacturerListOpt = ref([])
@@ -58,6 +59,8 @@ function changeManufacturer() {
 }
 
 function onSubmit() {
+  if (account.demoWorkflow && !props.datas && form.value.deviceKey && !form.value.deviceKey.startsWith('trial-'))
+    form.value.deviceKey = `trial-${form.value.deviceKey}`
   handleSubmit()
 }
 

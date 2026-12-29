@@ -68,6 +68,7 @@ const pwdRules = {
   ],
 }
 const demoAvailable = ref(false)
+const demoWorkflow = ref(false)
 const loginForm = ref(null)
 const changePwdFormRef = ref(null)
 
@@ -75,6 +76,10 @@ onMounted(async () => {
   try {
     const { data } = await request.get('/demo/access', { silent: true })
     demoAvailable.value = data === true
+    if (data === true) {
+      const { data: enabled } = await request.get('/demo/workflow', { silent: true })
+      demoWorkflow.value = enabled === true
+    }
   }
   catch {}
 })
@@ -100,10 +105,12 @@ function onSubmit() {
   loginForm.value.validate(async (valid) => {
     if (valid) {
       state.loading = true
-      Index(form.value).then((rs) => {
+      const isTrial = demoWorkflow.value && form.value.username === 'admin' && form.value.password === '123456'
+      const login = isTrial ? request.post('/demo/workflow', form.value) : Index(form.value)
+      login.then((rs) => {
         const { code, data } = rs
         if (code === 200) {
-          store.setToken(data.tokenInfo)
+          store.setToken({ ...data.tokenInfo, demo: data.demo, readOnly: data.readOnly })
           if (data.forceChangePwd) {
             state.showChangePwd = true
             pwdForm.value.oldPassword = form.value.password
@@ -113,7 +120,7 @@ function onSubmit() {
             loginSuccess()
           }
         }
-      }).finally(() => {
+      }).catch(() => {}).finally(() => {
         state.loading = false
       })
     }
@@ -175,7 +182,10 @@ function showPass(e) {
               <div class="text-center text-28px mb-12px color-primary lh-40px">
                 {{ t('login.title') }}
               </div>
-              <div v-if="demoAvailable" class="mb-16px">
+              <p v-if="demoWorkflow" class="mb-12px text-center text-13px">
+                {{ t('login.demo_workflow_credentials') }}
+              </p>
+              <div v-if="demoAvailable && !demoWorkflow" class="mb-16px">
                 <el-button class="w-full" type="primary" :loading="state.loading" @click="enterDemo">
                   {{ t('login.demo_enter') }}
                 </el-button>

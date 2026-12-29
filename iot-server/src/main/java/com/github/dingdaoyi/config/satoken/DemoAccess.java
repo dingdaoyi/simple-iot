@@ -19,15 +19,47 @@ public class DemoAccess implements HandlerInterceptor {
 
     // Use Spring's resolved handler pattern; unreviewed endpoints are denied, including GETs.
     private static final Set<String> READS = Set.of(
-            "GET /demo/access", "POST /demo/login",
+            "GET /demo/access", "POST /demo/login", "GET /demo/workflow", "POST /demo/workflow",
             "GET /dashboard/statistics", "POST /device/page",
             "GET /alarm/statistics", "POST /alarm/page", "GET /alarm/{id}"
     );
 
-    private final boolean enabled;
+    private static final Set<String> WORKFLOW = Set.of(
+            "GET /product/type", "GET /product/type/{id}", "GET /product", "GET /product/{id}",
+            "GET /manufacturer", "POST /product/page",
+            "POST /product", "PUT /product", "POST /device", "PUT /device",
+            "GET /device/{id}", "GET /device/{id}/children",
+            "GET /device/data/property/last/{deviceKey}"
+    );
+    static final String WORKFLOW_ID = "public-demo-workflow";
 
-    public DemoAccess(@Value("${simple-iot.demo.public-access:false}") boolean enabled) {
+    private final boolean enabled;
+    private final boolean workflow;
+
+    public boolean workflow() {
+        return enabled && workflow;
+    }
+
+    public static boolean isPublicCredential(String username, String password) {
+        return "admin".equals(username) && "123456".equals(password);
+    }
+
+    public static boolean isTrialKey(String key) {
+        return key != null && key.matches("trial-[A-Za-z0-9_-]{1,44}");
+    }
+
+    public static boolean isWorkflowVisitor() {
+        return WORKFLOW_ID.equals(StpUtil.getLoginIdDefaultNull());
+    }
+
+    public static boolean isPublicSession(Object loginId) {
+        return isVisitor(loginId) || WORKFLOW_ID.equals(loginId);
+    }
+
+    public DemoAccess(@Value("${simple-iot.demo.public-access:false}") boolean enabled,
+                      @Value("${simple-iot.demo.workflow:false}") boolean workflow) {
         this.enabled = enabled;
+        this.workflow = workflow;
     }
 
     public boolean enabled() {
@@ -43,7 +75,7 @@ public class DemoAccess implements HandlerInterceptor {
     }
 
     public static boolean restrictPage(PageQuery query) {
-        if (!isCurrentVisitor()) {
+        if (!isPublicSession(StpUtil.getLoginIdDefaultNull())) {
             return false;
         }
         query.setPage(Math.clamp(query.getPage(), 1, 1000));
@@ -58,16 +90,19 @@ public class DemoAccess implements HandlerInterceptor {
     }
 
     boolean check(Object loginId, HttpServletRequest request, HttpServletResponse response) throws IOException {
-        if (!isVisitor(loginId)) {
+        if (!isPublicSession(loginId)) {
             return true;
         }
         Object mapping = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
-        if (enabled && READS.contains(request.getMethod() + " " + mapping)) {
+        String endpoint = request.getMethod() + " " + mapping;
+        if (enabled && (WORKFLOW_ID.equals(loginId)
+                ? workflow && (READS.contains(endpoint) || WORKFLOW.contains(endpoint))
+                : READS.contains(endpoint))) {
             return true;
         }
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType("application/json");
-        response.getWriter().write("{\"code\":403,\"msg\":\"Read-only demo\",\"success\":false}");
+        response.getWriter().write("{\"code\":403,\"msg\":\"Operation disabled in the public demo\",\"success\":false}");
         return false;
     }
 }

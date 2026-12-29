@@ -28,7 +28,7 @@ public class WebSocketAuthInterceptor implements HandshakeInterceptor {
             String token = servletRequest.getServletRequest().getParameter("token");
             if (token != null && !token.isEmpty()) {
                 Object loginId = StpUtil.getLoginIdByToken(token);
-                if (loginId != null && !DemoAccess.isVisitor(loginId)) {
+                if (loginId != null && !DemoAccess.isPublicSession(loginId)) {
                     attributes.put("userId", loginId);
                     attributes.put("username", AuthUtil.getUsername());
                     return true;

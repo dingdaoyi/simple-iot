@@ -34,7 +34,8 @@
         pro.protocol_id,
         pro.product_type_id,
         pro.icon,
-        pt.name as productTypeName
+        pt.name as productTypeName,
+        (pro.product_key LIKE 'trial-%') as trial_editable
     </sql>
 
     <select id="pageByQuery" resultType="com.github.dingdaoyi.model.vo.ProductPageVo">

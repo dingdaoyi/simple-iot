@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Interactive trial** — optional test-instance mode lets visitors create and edit trial products and devices. The backend blocks deletion, preset edits, device commands, and script execution.
 - **Read-only public demo** — opt in with `SIMPLE_IOT_DEMO_PUBLIC_ACCESS`; visitors can browse the real dashboard, devices, and alarms without sharing administrator credentials.
 - **OPC UA driver** (`P2-2`) - Eclipse Milo client, per-device polling (`tb_opcua_config`), node-map `nodeId -> TSL property` with scale + data-type mapping, security modes NONE / SIGN / SIGN_ENCRYPT, username/password identity. Frontend config page (list / add / edit / test-poll) and zh + en guide pages.
 - **Driver SDK** (`P2-6`) - `driver-sdk` module with the `Driver` abstraction (`connect` / `disconnect` / `onMessage` / `sendCommand`) and a Maven archetype so contributors can publish drivers without forking.

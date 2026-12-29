@@ -4,6 +4,7 @@ import cn.dev33.satoken.secure.BCrypt;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import com.github.dingdaoyi.config.AuditLog;
+import com.github.dingdaoyi.config.satoken.DemoAccess;
 import com.github.dingdaoyi.entity.User;
 import com.github.dingdaoyi.core.base.BaseResult;
 import com.github.dingdaoyi.core.enums.ResultCode;
@@ -30,10 +31,16 @@ public class UserController {
     @Resource
     private UserService userService;
 
+    @Resource
+    private DemoAccess demoAccess;
+
     @PostMapping("login")
     @Operation(summary  = "登录")
     @AuditLog(action = "LOGIN", resource = "USER")
     public BaseResult<Map<String, Object>> doLogin(@RequestBody @Valid LoginQuery loginQuery) {
+        if (demoAccess.workflow() && DemoAccess.isPublicCredential(loginQuery.getUsername(), loginQuery.getPassword())) {
+            return BaseResult.fail("公开演示凭据仅限演示登录");
+        }
         Optional<User> optional = userService.getByUsername(loginQuery.getUsername());
         if (optional.isPresent()) {
             User user = optional.get();

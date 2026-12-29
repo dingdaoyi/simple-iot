@@ -193,7 +193,7 @@ async function handleClear() {
       <div class="dialog-footer">
         <div class="footer-actions">
           <el-button
-            v-if="!account.readOnly && alarm?.status === 'ACTIVE'"
+            v-if="!account.readOnly && !account.demoWorkflow && alarm?.status === 'ACTIVE'"
             class="btn-acknowledge"
             @click="handleAcknowledge"
           >
@@ -201,7 +201,7 @@ async function handleClear() {
             {{ t('alarm.acknowledge_alarm') }}
           </el-button>
           <el-button
-            v-if="!account.readOnly && alarm?.status !== 'CLEARED'"
+            v-if="!account.readOnly && !account.demoWorkflow && alarm?.status !== 'CLEARED'"
             class="btn-clear"
             @click="handleClear"
           >
