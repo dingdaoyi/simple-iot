@@ -37,6 +37,13 @@ public class DeviceController {
     @Operation(summary = "设备详情")
     public BaseResult<DeviceVo> details(@PathVariable Integer id) {
         Optional<DeviceVo> optional = deviceService.details(id);
+        if (DemoAccess.isWorkflowVisitor()) {
+            optional.ifPresent(device -> {
+                device.setDeviceSecret(null);
+                if (device.getProduct() != null) device.getProduct().setProductKey(null);
+                device.setTslModel(null);
+            });
+        }
         return optional.map(BaseResult::success).orElse(BaseResult.fail(ResultCode.NOT_FOUND.getCode(), "设备不存在"));
     }
 
@@ -46,6 +53,9 @@ public class DeviceController {
         if (!productService.existsById(query.getProductId())) {
             return BaseResult.fail(ResultCode.BAD_REQUEST.getCode(), "产品不存在");
         }
+        if (DemoAccess.isWorkflowVisitor() && !DemoAccess.isTrialKey(query.getDeviceKey())) {
+            return BaseResult.fail("演示设备编号须以 trial- 开头");
+        }
         return BaseResult.success(deviceService.save(query.toEntity()));
     }
 
@@ -53,6 +63,9 @@ public class DeviceController {
     @PutMapping
     @Operation(summary = "修改设备")
     public BaseResult<Boolean> update(@RequestBody @Valid DeviceUpdateQuery query) {
+        if (DemoAccess.isWorkflowVisitor() && !DemoAccess.isTrialKey(deviceService.getDeviceKey(query.getId()))) {
+            return BaseResult.fail("预置设备不可编辑");
+        }
         return BaseResult.success(deviceService.updateById(query.toEntity()));
     }
 
@@ -67,7 +80,7 @@ public class DeviceController {
     @Operation(summary = "设备分页列表")
     public PageResult<DevicePageVo> page(@RequestBody @Valid DevicePageQuery query) {
         boolean visitor = DemoAccess.restrictPage(query);
-        if (visitor) {
+        if (DemoAccess.isCurrentVisitor()) {
             query.setPublicDemoDeviceKey(DemoTelemetryConstants.DEVICE_KEY);
         }
         var page = deviceService.pageByQuery(query);
@@ -109,8 +122,8 @@ public class DeviceController {
     @GetMapping("{id}/children")
     @Operation(summary = "获取子设备列表(网关拓扑)")
     public BaseResult<List<Device>> children(@PathVariable Integer id) {
-        return BaseResult.success(deviceService.lambdaQuery()
-            .eq(Device::getParentId, id)
-            .list());
+        var devices = deviceService.lambdaQuery().eq(Device::getParentId, id).list();
+        if (DemoAccess.isWorkflowVisitor()) devices.forEach(device -> device.setDeviceSecret(null));
+        return BaseResult.success(devices);
     }
 }

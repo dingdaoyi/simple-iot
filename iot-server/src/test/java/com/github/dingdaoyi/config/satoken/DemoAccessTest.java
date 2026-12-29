@@ -33,13 +33,25 @@ class DemoAccessTest {
         assertThat(check(true, 1, method, mapping)).isEqualTo(200);
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "POST, /product, 200", "PUT, /product, 200", "POST, /device, 200", "PUT, /device, 200",
+            "DELETE, /device/{id}, 403", "DELETE, /product/{id}, 403", "POST, /protocol, 403",
+            "POST, /rule-chain/debug, 403", "PUT, /rule-chain/{id}/enable, 403",
+            "POST, /service/{deviceKey}/{identifier}, 403", "POST, /user/changePassword, 403"
+    })
+    void workflowModeAllowsOnlySafeEndpoints(String method, String mapping, int status) throws Exception {
+        assertThat(check(true, DemoAccess.WORKFLOW_ID, method, mapping)).isEqualTo(status);
+        assertThat(check(false, DemoAccess.WORKFLOW_ID, method, mapping)).isEqualTo(403);
+    }
+
     private int check(boolean enabled, Object loginId, String method, String mapping) throws Exception {
         var request = new MockHttpServletRequest(method, "/iot/test");
         if (mapping != null) {
             request.setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, mapping);
         }
         var response = new MockHttpServletResponse();
-        new DemoAccess(enabled).check(loginId, request, response);
+        new DemoAccess(enabled, true).check(loginId, request, response);
         return response.getStatus();
     }
 }

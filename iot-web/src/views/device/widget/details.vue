@@ -16,7 +16,8 @@ import PropChart from '@/views/device/widget/propChart.vue'
 import PropMetric from '@/views/device/widget/PropMetric.vue'
 
 const { t } = useI18n()
-const activeName = ref('control')
+const account = useAccountStore()
+const activeName = ref(account.demoWorkflow ? 'children' : 'control')
 const route = useRoute()
 const id = route.query.id
 const deviceDetail = ref({})
@@ -131,7 +132,7 @@ loadData()
 let ws = null
 onMounted(() => {
   const token = useAccountStore().authorization?.tokenValue
-  if (!token)
+  if (!token || account.demoWorkflow)
     return
   const proto = location.protocol === 'https:' ? 'wss' : 'ws'
   ws = new WebSocket(`${proto}://${location.host}/iot/ws/iot?token=${token}`)
@@ -195,7 +196,7 @@ const childColumns = computed(() => [
     </div>
 
     <!-- 接入指引 -->
-    <div class="bg-white rounded-lg p-6 shadow-sm">
+    <div v-if="!account.demoWorkflow" class="bg-white rounded-lg p-6 shadow-sm">
       <div class="access-header">
         <div>
           <h2 class="text-lg font-semibold text-gray-800">
@@ -284,7 +285,7 @@ const childColumns = computed(() => [
         {{ t('device.realtime_data') }}
       </h2>
       <div v-if="devicePropData.length > 0" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-        <div v-for="item in devicePropData" :key="item.key" class="cursor-pointer hover:bg-gray-50 p-3 rounded-lg transition-colors" @click="showPro(item.key)">
+        <div v-for="item in devicePropData" :key="item.key" class="cursor-pointer hover:bg-gray-50 p-3 rounded-lg transition-colors" @click="!account.demoWorkflow && showPro(item.key)">
           <PropMetric :value="item.value" :tsl-prop="dictTsl(item.key)" />
         </div>
       </div>
@@ -294,10 +295,10 @@ const childColumns = computed(() => [
     <!-- 设备操作区域 -->
     <div class="bg-white rounded-lg shadow-sm flex-1">
       <el-tabs v-model="activeName" class="h-full">
-        <el-tab-pane :label="t('device.device_event')" name="events">
+        <el-tab-pane v-if="!account.demoWorkflow" :label="t('device.device_event')" name="events">
           <DeviceEvent v-if="deviceDetail.deviceKey" :device-detail="deviceDetail" />
         </el-tab-pane>
-        <el-tab-pane :label="t('device.device_control')" name="control">
+        <el-tab-pane v-if="!account.demoWorkflow" :label="t('device.device_control')" name="control">
           <DeviceService v-if="deviceDetail.deviceKey" :device-detail="deviceDetail" />
         </el-tab-pane>
         <el-tab-pane label="子设备" name="children">

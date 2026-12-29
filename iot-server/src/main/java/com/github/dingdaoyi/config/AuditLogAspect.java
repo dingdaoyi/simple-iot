@@ -35,7 +35,7 @@ public class AuditLogAspect {
 
             // extract resource ID from path variable if first arg is Integer/String
             Object[] args = joinPoint.getArgs();
-            if (args.length > 0 && args[0] != null) {
+            if (args.length > 0 && (args[0] instanceof Number || args[0] instanceof String)) {
                 entity.setResourceId(String.valueOf(args[0]));
             }
 

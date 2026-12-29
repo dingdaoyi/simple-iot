@@ -12,6 +12,7 @@ export const useAccountStore = defineStore({
   }),
   getters: {
     readOnly: state => state.authorization?.readOnly === true,
+    demoWorkflow: state => state.authorization?.demo === true && state.authorization?.readOnly === false,
   },
   actions: {
     setToken(data) {

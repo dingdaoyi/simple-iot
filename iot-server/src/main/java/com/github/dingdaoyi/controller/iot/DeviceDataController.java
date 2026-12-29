@@ -31,6 +31,10 @@ public class DeviceDataController {
     @GetMapping("property/last/{deviceKey}")
     @Operation(summary = "设备最后日志")
     public BaseResult<List<KeyValue<String, Object>>> lastPropData(@PathVariable String deviceKey) {
+        if (com.github.dingdaoyi.config.satoken.DemoAccess.isWorkflowVisitor()
+                && !com.github.dingdaoyi.demo.DemoTelemetryConstants.DEVICE_KEY.equals(deviceKey)) {
+            return BaseResult.success(List.of());
+        }
         List<KeyValue<String, Object>> latestData = deviceDataService.getLatestData(deviceKey);
         return BaseResult.success(latestData);
     }

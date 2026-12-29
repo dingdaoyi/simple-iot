@@ -5,9 +5,11 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { productAddApi, productEditeApi, uploadMoreApi } from '@/api'
 import { useForm } from '@/composables/useForm.js'
+import { useAccountStore } from '@/store'
 
 const props = defineProps(['datas', 'productTypeList', 'modelValue'])
 const emits = defineEmits(['update', 'update:modelValue'])
+const account = useAccountStore()
 const { t } = useI18n()
 const rules = ref({
   productTypeId: [{ required: true, message: t('product.product_type_required'), trigger: 'change' }],
@@ -116,6 +118,7 @@ watch(() => props.datas, (val) => {
       </el-form-item>
 
       <el-form-item
+        v-if="!account.demoWorkflow"
         :label="t('product.product_icon')"
         prop="icon"
       >

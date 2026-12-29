@@ -21,7 +21,7 @@ const manufacturerListOpt = ref([])
 const productListOpt = ref([])
 
 const column = computed(() => [
-  ...account.readOnly ? [] : [{ type: 'selection', width: 55 }],
+  ...(account.readOnly || account.demoWorkflow) ? [] : [{ type: 'selection', width: 55 }],
   {
     prop: 'productTypeName',
     label: t('product.product_type'),
@@ -276,14 +276,14 @@ onMounted(() => {
           <el-button :icon="RefreshRight" @click="resetFilters">
             {{ t('common.reset') }}
           </el-button>
-          <el-button v-if="!account.readOnly" :icon="Download" @click="() => window.open('/iot/device/export')">
+          <el-button v-if="!account.readOnly && !account.demoWorkflow" :icon="Download" @click="() => window.open('/iot/device/export')">
             导出 Excel
           </el-button>
           <el-button v-if="!account.readOnly" type="primary" @click="onAdd">
             <span class="btn-icon">+</span>
             {{ t('device.add_device') }}
           </el-button>
-          <el-button v-if="!account.readOnly" type="warning" :disabled="selectedRows.length === 0" @click="onBatchCommand">
+          <el-button v-if="!account.readOnly && !account.demoWorkflow" type="warning" :disabled="selectedRows.length === 0" @click="onBatchCommand">
             批量指令 ({{ selectedRows.length }})
           </el-button>
         </div>
@@ -309,10 +309,10 @@ onMounted(() => {
             <el-button type="primary" link :icon="Monitor" @click="showDetails(row)">
               {{ t('device.device_detail') }}
             </el-button>
-            <el-button type="primary" link :icon="Edit" @click="onEdit(row)">
+            <el-button v-if="!account.demoWorkflow || row.deviceKey?.startsWith('trial-')" type="primary" link :icon="Edit" @click="onEdit(row)">
               {{ t('common.edit') }}
             </el-button>
-            <el-button type="danger" link :icon="Delete" @click="onDelete(row)">
+            <el-button v-if="!account.demoWorkflow" type="danger" link :icon="Delete" @click="onDelete(row)">
               {{ t('common.delete') }}
             </el-button>
           </template>

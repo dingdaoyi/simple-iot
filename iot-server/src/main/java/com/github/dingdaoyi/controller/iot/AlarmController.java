@@ -45,7 +45,7 @@ public class AlarmController {
         if (alarm == null || (visitor && !DemoTelemetryConstants.DEVICE_KEY.equals(alarm.getDeviceKey()))) {
             return BaseResult.fail(ResultCode.NOT_FOUND.getCode(), "告警不存在");
         }
-        if (visitor) {
+        if (visitor || DemoAccess.isWorkflowVisitor()) {
             alarm.setDetails(null);
             alarm.setClearBy(null);
         }
@@ -56,7 +56,7 @@ public class AlarmController {
     @Operation(summary = "告警分页列表")
     public PageResult<AlarmPageVo> page(@RequestBody AlarmPageQuery query) {
         boolean visitor = DemoAccess.restrictPage(query);
-        if (visitor) {
+        if (DemoAccess.isCurrentVisitor()) {
             query.setDeviceKey(DemoTelemetryConstants.DEVICE_KEY);
         }
         var page = alarmService.pageByQuery(query);

@@ -11,7 +11,7 @@ import { useAccountStore } from '@/store'
 const router = useRouter()
 const store = useAccountStore()
 const { t } = useI18n()
-const userName = computed(() => t(store.readOnly ? 'login.demo_read_only' : 'header.profile'))
+const userName = computed(() => t(store.readOnly ? 'login.demo_read_only' : store.demoWorkflow ? 'login.demo_workflow' : 'header.profile'))
 const { theme, setTheme, resolvedTheme } = useTheme()
 const { isCollapsed, toggle, isMobileOpen, toggleMobile } = useSidebar()
 

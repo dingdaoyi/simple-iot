@@ -14,6 +14,10 @@ const { isCollapsed, isMobileOpen, closeMobile } = useSidebar()
 const menuTree = computed(() => {
   const allRoutes = router.options.routes
   const loyoutChild = allRoutes.find(item => item.name === 'layout')
+  if (account.demoWorkflow) {
+    return loyoutChild.children.flatMap(item => item.children || [item])
+      .filter(item => ['/home', '/product', '/device', '/alarm'].includes(item.path))
+  }
   if (!account.readOnly)
     return loyoutChild.children
   return loyoutChild.children.flatMap(item => item.children || [item])

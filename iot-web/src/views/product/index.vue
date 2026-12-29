@@ -17,10 +17,12 @@ import { useRouter } from 'vue-router'
 import { productDeleteApi, productPageApi, productTypeListApi } from '@/api/index.js'
 import IotTable from '@/components/IotTable.vue'
 import { useTable } from '@/composables/useTable.js'
+import { useAccountStore } from '@/store'
 import EditDia from '@/views/product/widget/editDia.vue'
 
 const { t } = useI18n()
 const router = useRouter()
+const account = useAccountStore()
 const parentId = ref(-1)
 const productTypeList = ref([])
 const viewMode = ref('card') // 'card' | 'table'
@@ -263,13 +265,13 @@ onMounted(() => {
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="config">
+                <el-dropdown-item v-if="!account.demoWorkflow" command="config">
                   <el-icon><Setting /></el-icon>{{ t('product.feature_configuration') }}
                 </el-dropdown-item>
-                <el-dropdown-item command="edit">
+                <el-dropdown-item v-if="!account.demoWorkflow || product.trialEditable" command="edit">
                   <el-icon><Edit /></el-icon>{{ t('common.edit') }}
                 </el-dropdown-item>
-                <el-dropdown-item command="delete" divided>
+                <el-dropdown-item v-if="!account.demoWorkflow" command="delete" divided>
                   <el-icon color="#f56c6c">
                     <Delete />
                   </el-icon>
@@ -337,16 +339,16 @@ onMounted(() => {
         </template>
 
         <template #cz="{ row }">
-          <el-button type="primary" link :icon="Setting" @click="tslConfig(row)">
+          <el-button v-if="!account.demoWorkflow" type="primary" link :icon="Setting" @click="tslConfig(row)">
             {{ t('product.feature_configuration') }}
           </el-button>
-          <el-button type="primary" link :icon="Edit" @click="onEdit(row)">
+          <el-button v-if="!account.demoWorkflow || row.trialEditable" type="primary" link :icon="Edit" @click="onEdit(row)">
             {{ t('common.edit') }}
           </el-button>
           <el-button v-if="row.parentId === -1" type="primary" link :icon="Plus" @click="onAddChild(row)">
             {{ t('product.add_child') }}
           </el-button>
-          <el-button type="danger" link :icon="Delete" @click="onDelete(row)">
+          <el-button v-if="!account.demoWorkflow" type="danger" link :icon="Delete" @click="onDelete(row)">
             {{ t('common.delete') }}
           </el-button>
         </template>

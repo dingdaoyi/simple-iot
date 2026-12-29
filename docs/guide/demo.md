@@ -1,6 +1,6 @@
 # Live Demo
 
-> Browse the real dashboard, sample device, and alarms without installing anything.
+> Try creating a product and adding a device without installing anything.
 
 ## Where
 
@@ -11,7 +11,9 @@ Its address can change when the tunnel restarts. Bookmark this documentation pag
 
 ## Enter as a visitor
 
-On the login page, click **Enter public demo**. No username or password is needed. You can browse the dashboard, sample device, and its alarms; settings, device commands, and other changes are disabled so the next visitor sees the same demo.
+Sign in with **`admin` / `123456`**. These are public trial credentials, not the maintainer account.
+
+Browse the sample records, create a product and device, and edit trial records. Deletion, changes to presets, script execution, and device commands are disabled. Do not enter real customer data, credentials, or personal information.
 
 ## Want the full thing?
 
